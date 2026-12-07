@@ -164,9 +164,28 @@ def test_agent_step_cap(world: World) -> None:
     cfg = world.cfg.model_copy(update={"llm_max_agent_steps": 3})
     llm = FakeLLM(world.payload("gst_009"), steps=[call("get_vendor", name="x")] * 10)
     r = process_invoice(world.file("gst_009"), world.session, llm, cfg)
-    assert len(llm.step_calls) == 3
+    assert len(llm.step_calls) == 4  # 3 tool turns, then one tool-free "answer now" call
+    assert llm.step_calls[-1].tools == []  # it may not call anything more
     assert r.orchestration is not None and "agent step limit reached" in r.orchestration.notes
+    assert (
+        r.orchestration.agent.summary.summary == "Agent summary unavailable."
+    )  # it still tried a tool
     assert r.status == "EXCEPTION" and "PRICE_VARIANCE" in codes(r)  # rules still ran
+
+
+def test_agent_that_runs_out_of_turns_still_gets_to_explain(world: World) -> None:
+    cfg = world.cfg.model_copy(update={"llm_max_agent_steps": 3})
+    answer = final('{"summary": "Price on line 2 is above the PO.", "email_needed": true}')
+    llm = FakeLLM(world.payload("gst_009"), steps=[call("get_vendor", name="x")] * 3 + [answer])
+    r = process_invoice(world.file("gst_009"), world.session, llm, cfg)
+    assert r.orchestration is not None
+    assert r.orchestration.agent.summary.summary == "Price on line 2 is above the PO."
+    assert "agent step limit reached" in r.orchestration.notes
+    last = llm.step_calls[-1]
+    assert (
+        last.tools == [] and "Do not call any tool" in last.turns[-1].text
+    )  # sent with the tool results
+    assert r.status == "EXCEPTION" and "PRICE_VARIANCE" in codes(r)
 
 
 def test_agent_outage_still_gives_a_rules_based_status(world: World) -> None:

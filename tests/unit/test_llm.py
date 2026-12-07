@@ -146,3 +146,17 @@ def test_generate_step_retries_429_like_extract_json() -> None:
     c = GeminiClient(client=SimpleNamespace(models=models), sleep=sleeps.append)
     assert c.generate_step("s", [Turn("user", "x")], [SPEC]).text == "done"
     assert sleeps == [2.0]
+
+
+def test_generate_step_without_tools_sends_none_and_tool_turn_text_is_kept() -> None:
+    models = RecordingModels(tool_resp(text='{"summary": "ok"}'))
+    c = GeminiClient(client=SimpleNamespace(models=models), sleep=lambda _: None)
+    turns = [
+        Turn("user", "go"),
+        Turn("model", "", [ToolCall("get_vendor", {})], raw=object()),
+        Turn("tool", text="Answer now.", tool_results=[ToolResult("get_vendor", {"result": None})]),
+    ]
+    assert c.generate_step("sys", turns, []).text == '{"summary": "ok"}'
+    assert models.config.tools is None
+    parts = models.last_contents[2].parts
+    assert parts[0].function_response.name == "get_vendor" and parts[1].text == "Answer now."

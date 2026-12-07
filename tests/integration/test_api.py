@@ -488,3 +488,75 @@ def test_docs_openapi_health_and_ask_stub(make_api: Callable[..., Api]) -> None:
     assert api.client.post("/ask", json={"question": "top vendors?"}).status_code == 501
     empty = api.client.get("/metrics").json()
     assert empty["invoices"] == 0 and empty["stp_rate"] is None and empty["llm_calls"] == 0
+
+
+# ---- additions for the UI (Phase 6) -------------------------------------------------------
+
+
+def test_public_config_is_a_whitelist_and_follows_settings(make_api: Callable[..., Api]) -> None:
+    api = make_api()
+    body = api.client.get("/config").json()
+    assert set(body) == {
+        "allow_blocked_approval",
+        "override_min_chars",
+        "max_upload_mb",
+        "max_files_per_upload",
+        "min_extraction_confidence",
+    }
+    assert body["allow_blocked_approval"] is False
+    api.use_cfg(allow_blocked_approval=True)
+    assert api.client.get("/config").json()["allow_blocked_approval"] is True
+    assert "key" not in api.client.get("/config").text.lower()
+
+
+def test_comparison_pairs_lines_and_flags_come_from_the_findings(
+    make_api: Callable[..., Api],
+) -> None:
+    api = make_api("gst_009", "gst_010", "gst_011", "gst_012", "gst_001")
+    price, receipt, po_qty, no_po, clean = (
+        api.upload(i) for i in ("gst_009", "gst_010", "gst_011", "gst_012", "gst_001")
+    )
+
+    rows = api.detail(price)["comparison"]
+    assert [r["flags"] for r in rows if r["line_no"] == 2] == [["price"]]
+    assert all(r["flags"] == [] for r in rows if r["line_no"] != 2)
+    r2 = next(r for r in rows if r["line_no"] == 2)
+    assert float(r2["inv_price"]) > float(r2["po_price"]) and r2["po_qty"] and r2["grn_qty"]
+
+    assert api.detail(receipt)["comparison"][0]["flags"] == ["qty_receipt"]
+    assert float(api.detail(receipt)["comparison"][0]["grn_qty"]) < float(
+        api.detail(receipt)["comparison"][0]["inv_qty"]
+    )
+    assert api.detail(po_qty)["comparison"][0]["flags"] == ["qty_po"]
+
+    missing = api.detail(no_po)["comparison"]  # PO not found: invoice side only, nothing to flag
+    assert missing and all(
+        r["po_qty"] is None and r["po_price"] is None and r["flags"] == [] for r in missing
+    )
+    assert all(r["flags"] == [] for r in api.detail(clean)["comparison"])
+
+
+def test_metrics_for_home_and_analytics(make_api: Callable[..., Api], world: World) -> None:
+    api = make_api("gst_001", "gst_009", "gst_013")
+    ids = {i: api.upload(i) for i in ("gst_001", "gst_009", "gst_013")}
+    mt = api.client.get("/metrics").json()
+
+    open_total = sum(float(world.labels[i]["fields"]["total"]) for i in ("gst_009", "gst_013"))
+    assert float(mt["value_at_risk_inr"]) == pytest.approx(open_total)  # EXCEPTION + BLOCKED only
+    assert mt["value_at_risk_other_currency_invoices"] == 0
+    assert (
+        len(mt["stp_by_day"]) == 1
+        and mt["stp_by_day"][0]["decided"] == 3
+        and mt["stp_by_day"][0]["stp"] == 1
+    )
+    vendors = {v["vendor"]: v for v in mt["top_vendors"]}
+    assert (
+        sum(v["flagged_invoices"] for v in vendors.values()) == 2
+    )  # the clean invoice is not flagged
+    assert sum(float(v["value_at_risk"]) for v in vendors.values()) == pytest.approx(open_total)
+    # closing an invoice removes it from value at risk
+    api.act(ids["gst_009"], "reject", "not ours")
+    after = api.client.get("/metrics").json()
+    assert float(after["value_at_risk_inr"]) == pytest.approx(
+        float(world.labels["gst_013"]["fields"]["total"])
+    )

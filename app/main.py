@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import ask, invoices, metrics
+from app.api import ask, config, invoices, metrics
 
 log = logging.getLogger(__name__)
 
@@ -11,6 +11,7 @@ app = FastAPI(title="MatchMind", version="0.5.0")
 app.include_router(invoices.router)
 app.include_router(metrics.router)
 app.include_router(ask.router)
+app.include_router(config.router)
 
 
 @app.exception_handler(Exception)

@@ -41,8 +41,8 @@ Work top to bottom. Each phase ends with its **Done when** check passing. Commit
 **Done when:** `/docs` works and an upload→process→approve round-trip passes an integration test.
 
 ## Phase 6 — UI
-- [ ] Pages per UI_UX.md: Home, Upload, Queue, Invoice Detail, Analytics
-- [ ] Override modal for BLOCKED, highlighted mismatch cells
+- [x] Pages per UI_UX.md: Home, Upload, Queue, Invoice Detail, Analytics
+- [x] Override modal for BLOCKED, highlighted mismatch cells
 **Done when:** full demo path works end to end in the browser.
 
 ## Phase 7 — Ask (P2, skip if short on time)

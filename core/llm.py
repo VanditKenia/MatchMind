@@ -254,10 +254,13 @@ class GeminiClient:
                     types.Content(
                         role="user",
                         parts=[
-                            types.Part.from_function_response(
-                                name=r.name, response={"result": r.output}
-                            )
-                            for r in t.tool_results
+                            *(
+                                types.Part.from_function_response(
+                                    name=r.name, response={"result": r.output}
+                                )
+                                for r in t.tool_results
+                            ),
+                            *([types.Part.from_text(text=t.text)] if t.text else []),
                         ],
                     )
                 )
@@ -271,7 +274,7 @@ class GeminiClient:
             system_instruction=system,
             temperature=0,
             max_output_tokens=max_tokens or settings.llm_max_output_tokens,
-            tools=[types.Tool(function_declarations=decls)],
+            tools=[types.Tool(function_declarations=decls)] if decls else None,
             automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
         resp, latency_ms = self._generate(contents, config)

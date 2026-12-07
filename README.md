@@ -47,8 +47,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env            # add GEMINI_API_KEY
 make seed                       # builds SQLite DB: vendors, POs, GRNs + ground truth
-make api                        # FastAPI on :8000
-make ui                         # Streamlit on :8501
+make api                        # FastAPI on 127.0.0.1:8000 (docs at /docs)
+make ui                         # Streamlit on 127.0.0.1:8501 (start the API first)
 make eval                       # runs the evaluation harness, writes reports/eval.md
 ```
 
@@ -67,6 +67,7 @@ Python 3.11 · FastAPI · Streamlit · SQLite (SQLAlchemy) · Pydantic v2 · Goo
 | [Security](docs/SECURITY.md) | Threat model incl. prompt injection, data handling |
 | [UI/UX](docs/UI_UX.md) | Screens, components, states, microcopy |
 | [Data](docs/DATA.md) | Datasets, PO/GRN generation, error-injection catalog |
+| [Demo](docs/DEMO.md) | Ten-minute walkthrough: upload, review, hold, approve, reject |
 | [Tasks](docs/TASKS.md) | Phased build plan |
 | [CLAUDE.md](CLAUDE.md) | Instructions for AI coding assistants |
 

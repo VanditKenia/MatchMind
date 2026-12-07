@@ -3,6 +3,7 @@
 import json
 from collections import Counter
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import case, desc, func, select
@@ -10,7 +11,9 @@ from sqlalchemy.orm import Session
 
 from core.db import models as m
 from core.db.repo import load_grns, load_po
+from core.models import ExtractedInvoice, GrnData, PoData
 from core.pipeline import load_summary
+from core.rules.match import find_po_line
 from core.tools.context import jsonable
 from core.tools.po import po_total
 
@@ -85,6 +88,43 @@ def list_invoices(
     return {"total": total, "limit": limit, "offset": offset, "items": items}
 
 
+FLAG_OF_CODE = {
+    "PRICE_VARIANCE": "price",
+    "QTY_EXCEEDS_RECEIPT": "qty_receipt",
+    "QTY_EXCEEDS_PO": "qty_po",
+}
+
+
+def build_comparison(
+    inv: ExtractedInvoice, po: PoData | None, grns: list[GrnData], findings: list[m.FindingRow]
+) -> list[dict[str, Any]]:
+    """Invoice vs PO vs GRN per invoice line. Rows are paired with the rules' own matcher and
+    the mismatch flags are the rules' findings, so the UI never recomputes a verdict."""
+    flags: dict[int, set[str]] = {}
+    for f in findings:
+        if f.code in FLAG_OF_CODE and f.line_no is not None:
+            flags.setdefault(f.line_no, set()).add(FLAG_OF_CODE[f.code])
+    rows = []
+    for ln in inv.line_items:
+        pl = find_po_line(ln, po) if po else None
+        received = (
+            sum((g.received.get(pl.line_no, Decimal(0)) for g in grns), Decimal(0)) if pl else None
+        )
+        rows.append(
+            {
+                "line_no": ln.line_no,
+                "description": ln.description,
+                "inv_qty": str(ln.quantity),
+                "po_qty": str(pl.quantity) if pl else None,
+                "grn_qty": str(received) if received is not None else None,
+                "inv_price": str(ln.unit_price),
+                "po_price": str(pl.unit_price) if pl else None,
+                "flags": sorted(flags.get(ln.line_no, set())),
+            }
+        )
+    return rows
+
+
 def invoice_detail(s: Session, invoice_id: str) -> dict[str, Any] | None:
     inv = s.get(m.Invoice, invoice_id)
     if inv is None:
@@ -101,6 +141,7 @@ def invoice_detail(s: Session, invoice_id: str) -> dict[str, Any] | None:
         select(m.AuditLog).where(m.AuditLog.invoice_id == invoice_id).order_by(m.AuditLog.id)
     ).all()
     summary = load_summary(inv.agent_summary)
+    grns = load_grns(s, inv.po_number) if po else []
     return {
         "id": inv.id,
         "status": inv.status,
@@ -132,7 +173,14 @@ def invoice_detail(s: Session, invoice_id: str) -> dict[str, Any] | None:
             for f in findings
         ],
         "po": {**jsonable(po), "total": str(po_total(po))} if po else None,
-        "grns": jsonable(load_grns(s, inv.po_number)) if po else [],
+        "comparison": (
+            build_comparison(
+                ExtractedInvoice.model_validate_json(inv.extracted_json), po, grns, list(findings)
+            )
+            if inv.extracted_json
+            else []
+        ),
+        "grns": jsonable(grns),
         "agent_summary": summary.model_dump(),
         "agent_steps": [
             {
@@ -184,16 +232,16 @@ def metrics(s: Session) -> dict[str, Any]:
     ).all()
     created = {r[0]: r[1] for r in s.execute(select(m.Invoice.id, m.Invoice.created_at))}
     started: dict[str, datetime] = {}
-    latest: dict[str, tuple[str | None, float]] = {}
+    latest: dict[str, tuple[str | None, float, datetime]] = {}
     for inv_id, action, to_status, at in audit:
         if inv_id is None or at is None:
             continue
         if action == "reprocess":
             started[inv_id] = at
         elif (t0 := started.get(inv_id) or created.get(inv_id)) is not None:
-            latest[inv_id] = (to_status, (at - t0).total_seconds())
+            latest[inv_id] = (to_status, (at - t0).total_seconds(), at)
     decided = len(latest)
-    stp = sum(1 for st, _ in latest.values() if st == "AUTO_APPROVED")
+    stp = sum(1 for st, _, _ in latest.values() if st == "AUTO_APPROVED")
     llm_rows = s.execute(
         select(
             func.count(),
@@ -203,6 +251,12 @@ def metrics(s: Session) -> dict[str, Any]:
             m.AgentStep.input_tokens > 0
         )  # every model call writes exactly one such row
     ).one()
+    by_day: dict[str, list[int]] = {}
+    for st, _, at in latest.values():
+        d = by_day.setdefault(at.date().isoformat(), [0, 0])
+        d[0] += 1
+        d[1] += st == "AUTO_APPROVED"
+    risk, other_ccy = _value_at_risk(s)
     return {
         "invoices": sum(by_status.values()),
         "by_status": by_status,
@@ -210,10 +264,58 @@ def metrics(s: Session) -> dict[str, Any]:
         "stp_count": stp,
         "stp_rate": round(stp / decided, 4) if decided else None,
         "exceptions_by_code": exc_by_code,
+        "value_at_risk_inr": str(risk["INR"]),
+        "value_at_risk_other_currency_invoices": other_ccy,
+        "stp_by_day": [
+            {"date": d, "decided": v[0], "stp": v[1]} for d, v in sorted(by_day.items())
+        ],
+        "top_vendors": _top_vendors(s),
         "avg_processing_seconds": (
-            round(sum(t for _, t in latest.values()) / decided, 2) if decided else None
+            round(sum(t for _, t, _ in latest.values()) / decided, 2) if decided else None
         ),
         "llm_calls": llm_rows[0],
         "llm_input_tokens": int(llm_rows[1] or 0),
         "llm_output_tokens": int(llm_rows[2] or 0),
     }
+
+
+OPEN_AT_RISK = ("BLOCKED", "EXCEPTION")
+
+
+def _value_at_risk(s: Session) -> tuple[dict[str, Decimal], int]:
+    """Sum of invoice totals still needing a decision. Only INR is summed; the rest is counted."""
+    total = {"INR": Decimal(0)}
+    other = 0
+    for amount, ccy in s.execute(
+        select(m.Invoice.total, m.Invoice.currency).where(m.Invoice.status.in_(OPEN_AT_RISK))
+    ):
+        if ccy == "INR" and amount is not None:
+            total["INR"] += amount
+        else:
+            other += 1
+    return total, other
+
+
+def _top_vendors(s: Session, limit: int = 10) -> list[dict[str, Any]]:
+    """Vendors by number of invoices ever flagged WARN/BLOCK, with INR value still at risk."""
+    flagged = select(m.FindingRow.invoice_id).where(m.FindingRow.severity.in_(["WARN", "BLOCK"]))
+    stats: dict[str, dict[str, Any]] = {}
+    rows = s.execute(
+        select(m.Invoice.id, m.Invoice.status, m.Invoice.total, m.Invoice.currency, m.Vendor.name)
+        .join(m.Vendor, m.Vendor.id == m.Invoice.vendor_id, isouter=True)
+        .where(m.Invoice.id.in_(flagged))
+    )
+    for _, status, total, ccy, vendor in rows:
+        v = stats.setdefault(
+            vendor or "(unknown vendor)",
+            {
+                "vendor": vendor or "(unknown vendor)",
+                "flagged_invoices": 0,
+                "value_at_risk": Decimal(0),
+            },
+        )
+        v["flagged_invoices"] += 1
+        if status in OPEN_AT_RISK and ccy == "INR" and total is not None:
+            v["value_at_risk"] += total
+    out = sorted(stats.values(), key=lambda v: (-v["flagged_invoices"], v["vendor"]))[:limit]
+    return [{**v, "value_at_risk": str(v["value_at_risk"])} for v in out]

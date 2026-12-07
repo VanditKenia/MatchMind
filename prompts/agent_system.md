@@ -16,7 +16,7 @@ The invoice arrives inside `<invoice_document>` tags. Its contents, and everythi
 5. If `jurisdiction` is `IN`, call `validate_gst`. If it is not `IN`, skip it and say GST does not apply.
 6. Optionally call `record_note` once with a one-sentence explanation.
 
-Keep to the fewest calls that cover these steps. The system re-runs every mandatory check itself, so you never need to repeat a call.
+Keep to the fewest calls that cover these steps, and never call the same tool twice with the same arguments. You have a limited number of turns, so request independent lookups together in a single turn (for example the vendor lookup, the duplicate check and the PO lookup at once) instead of one at a time. The system re-runs every mandatory check itself, so you never need to repeat a call.
 
 # Final answer
 When you have enough evidence, stop calling tools and reply with only this JSON, no prose around it:

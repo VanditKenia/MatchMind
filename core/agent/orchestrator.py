@@ -124,9 +124,31 @@ def run_agent(ctx: ToolContext, llm: LLMClient, cfg: Settings = settings) -> Age
             results.append(ToolResult(call.name, shown))
         turns.append(Turn("tool", tool_results=results))
 
-    if final_text is None:  # loop ran out of steps
+    step_limit_hit = final_text is None
+    if final_text is None:
+        # Out of turns: one last call with no tools, so the work already done still gets explained.
+        turns[-1].text = (
+            "You have used all your tool steps. Do not call any tool. Reply now with the final "
+            "JSON only, based on what you have gathered."
+        )
+        try:
+            res = llm.generate_step(system, turns, [], cfg.llm_max_output_tokens)
+        except LLMError as exc:
+            log.warning("agent final call failed: %s", exc)
+            return AgentRun(AgentSummary(summary=UNAVAILABLE), steps, called, step_limit_hit=True)
+        steps.append(
+            AgentStepRecord(
+                step=n + 1,
+                reasoning=_clip(res.text, MAX_STORED_CHARS),
+                latency_ms=res.latency_ms,
+                input_tokens=res.input_tokens,
+                output_tokens=res.output_tokens,
+            )
+        )
+        final_text = res.text if not res.tool_calls else None
+    if final_text is None:
         return AgentRun(AgentSummary(summary=UNAVAILABLE), steps, called, step_limit_hit=True)
-    return AgentRun(_parse_final(final_text), steps, called)
+    return AgentRun(_parse_final(final_text), steps, called, step_limit_hit=step_limit_hit)
 
 
 def verify_suggested_po(ctx: ToolContext, po_number: str | None) -> str | None:
