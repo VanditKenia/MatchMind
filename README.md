@@ -159,7 +159,7 @@ No `make` (Windows)? Run the commands in the [`Makefile`](Makefile) directly, e.
 
 ## Live demo
 
-Runs as a Hugging Face Space (Docker: the API and the Streamlit UI in one container) in **demo mode**: synthetic sample invoices only, processing and Ask rate-capped, and a fallback that replays recorded model output when the daily Gemini quota is used up, so the demo always has something to show. Link: _add after deploying_. Steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**https://matchmind-su6g.onrender.com**: runs on Render's free tier (Docker: the API and the Streamlit UI in one container) in **demo mode**: synthetic sample invoices only, processing and Ask rate-capped, and a fallback that replays recorded model output when the daily Gemini quota is used up, so the demo always has something to show. The service sleeps when idle, so **the first load can take about a minute**. Steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Credits
 
