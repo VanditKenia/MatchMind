@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: matchmind
+    runtime: docker
+    plan: free
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # entered in the Render dashboard, never stored in the repo
+      - key: DEMO_MODE
+        value: "true"

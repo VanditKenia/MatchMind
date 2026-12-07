@@ -14,5 +14,6 @@ COPY --chown=user demo demo
 COPY --chown=user .streamlit .streamlit
 RUN mkdir -p data && chown user data
 USER user
+# Local default 7860 (Hugging Face); Render sets PORT itself, which start_demo.sh honours.
 EXPOSE 7860
 CMD ["bash", "scripts/start_demo.sh"]

@@ -1,4 +1,16 @@
-# Deploying the demo (Hugging Face Space, Docker)
+# Deploying the demo
+
+**Render free web service (used).** `render.yaml` defines it; the same Dockerfile runs it (Render supplies `PORT`).
+1. render.com → **New +** → **Blueprint** → connect GitHub → pick `VanditKenia/MatchMind` → **Connect**.
+2. Render reads `render.yaml` and asks for `GEMINI_API_KEY`: paste it there (or later: service → **Environment** → add/edit it). Plan shows **Free**.
+3. **Apply** / **Deploy Blueprint**. The first build takes several minutes; the service URL is `https://matchmind-<id>.onrender.com`.
+4. Free services sleep after ~15 minutes idle; the next visit takes about a minute to wake.
+
+The Hugging Face Space route below needs a PRO subscription for Docker Spaces (free CPU Docker Spaces were not available when I tried), so it is optional.
+
+---
+
+# Alternative: Hugging Face Space (Docker)
 
 ## 1. Push the code to GitHub
 ```bash
