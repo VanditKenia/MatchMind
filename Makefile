@@ -1,4 +1,4 @@
-.PHONY: install seed api ui test lint eval eval-rules eval-extract
+.PHONY: install seed api ui test lint eval eval-rules eval-extract eval-agent
 install:
 	pip install -r requirements.txt
 seed:
@@ -17,3 +17,5 @@ eval-rules:
 	python -m eval.run_rules
 eval-extract:
 	python -m eval.run_extract
+eval-agent:
+	python -m eval.run_agent

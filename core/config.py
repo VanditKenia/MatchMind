@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = 8192
     llm_timeout_ms: int = 60000
     max_pdf_pages: int = 20
+    upload_dir: str = "data/uploads"
     eval_call_delay_s: float = 7.0
     llm_max_agent_steps: int = 8
     db_url: str = "sqlite:///data/matchmind.db"

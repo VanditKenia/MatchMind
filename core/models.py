@@ -96,6 +96,7 @@ class PoLineData(BaseModel):
     hsn_sac: str | None = None
     quantity: Decimal
     unit_price: Decimal
+    tax_rate_pct: Decimal | None = None
 
 
 class PoData(BaseModel):
@@ -143,3 +144,26 @@ class RuleContext(BaseModel):
 class Decision(BaseModel):
     status: Literal["AUTO_APPROVED", "EXCEPTION", "BLOCKED"]
     findings: list[Finding]  # every flag, each with its reason code
+
+
+class AgentSummary(BaseModel):
+    """What the agent may say. There is deliberately no status field: status comes only from
+    decide.py, and unknown keys in the model's JSON are ignored."""
+
+    summary: str = ""
+    suggested_po: str | None = None  # a suggestion for the reviewer, never a link
+    reviewer_hint: str | None = None
+    email_needed: bool = False
+
+
+class AgentStepRecord(BaseModel):
+    """One row of the agent trace (maps to agent_steps)."""
+
+    step: int
+    tool_name: str | None = None
+    tool_input: str | None = None
+    tool_output: str | None = None
+    reasoning: str | None = None
+    latency_ms: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0

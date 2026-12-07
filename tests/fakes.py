@@ -5,7 +5,7 @@ from typing import Any
 
 import pymupdf
 
-from core.llm import Image, LLMError, LLMResult
+from core.llm import Image, LLMError, LLMResult, StepResult, ToolCall, ToolSpec, Turn
 
 
 @dataclass
@@ -16,12 +16,46 @@ class Call:
     schema: dict[str, Any] | None
 
 
-class FakeLLM:
-    """Returns queued responses in order: a dict/list (JSON), or an Exception to raise."""
+@dataclass
+class StepCall:
+    system: str
+    turns: list[Turn]
+    tools: list[ToolSpec]
 
-    def __init__(self, *responses: Any) -> None:
+
+def call(tool: str, /, **args: Any) -> StepResult:
+    """A scripted model turn that calls one tool."""
+    return StepResult(tool_calls=[ToolCall(tool, args)], input_tokens=20, output_tokens=5)
+
+
+def final(text: str) -> StepResult:
+    return StepResult(text=text, input_tokens=30, output_tokens=15)
+
+
+class FakeLLM:
+    """Scripted LLM. `responses` feed extract_json (a dict/list, or an Exception to raise);
+    `steps` feed generate_step (a StepResult, or an Exception to raise)."""
+
+    def __init__(self, *responses: Any, steps: list[Any] | None = None) -> None:
         self.responses = list(responses)
+        self.steps = list(steps or [])
         self.calls: list[Call] = []
+        self.step_calls: list[StepCall] = []
+
+    def generate_step(
+        self,
+        system: str,
+        turns: list[Turn],
+        tools: list[ToolSpec],
+        max_tokens: int | None = None,
+    ) -> StepResult:
+        self.step_calls.append(StepCall(system, list(turns), tools))
+        if not self.steps:
+            raise LLMError("FakeLLM has no more scripted steps")
+        r = self.steps.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r  # type: ignore[no-any-return]
 
     def extract_json(
         self,

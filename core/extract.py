@@ -78,7 +78,7 @@ def mask_bank_numbers(text: str) -> str:
     return "\n".join(mask_line(ln) for ln in text.splitlines())
 
 
-def _document_block(text: str) -> str:
+def document_block(text: str) -> str:
     # strip anything that could close or spoof the wrapper tag
     safe = re.sub(r"</?\s*invoice_document[^>]*>?", "[tag removed]", text, flags=re.IGNORECASE)
     return f"<invoice_document>\n{safe}\n</invoice_document>"
@@ -149,7 +149,7 @@ def extract_invoice(data: bytes, llm: LLMClient, cfg: Settings = settings) -> Ex
     else:
         images = [(f.mime, f.data)]
     method = "text" if text else "vision"
-    doc = _document_block(text or "(the invoice is in the attached page image(s))")
+    doc = document_block(text or "(the invoice is in the attached page image(s))")
     user = f"Extract the invoice below.\n\n{doc}"
     calls: list[LLMResult] = []
     schema = wire_schema()

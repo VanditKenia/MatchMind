@@ -29,10 +29,10 @@ Work top to bottom. Each phase ends with its **Done when** check passing. Commit
 **Done when:** field accuracy ≥ 85% on 10 invoices.
 
 ## Phase 4 — Agent
-- [ ] `agent/tool_schemas.py`, `tools/*`
-- [ ] `agent/orchestrator.py` with step cap, trace logging, mandatory-check backstop
-- [ ] `prompts/agent_system.md`
-- [ ] `core/pipeline.py`
+- [x] `agent/tool_schemas.py`, `tools/*`
+- [x] `agent/orchestrator.py` with step cap, trace logging, mandatory-check backstop
+- [x] `prompts/agent_system.md`
+- [x] `core/pipeline.py`
 **Done when:** a missing-PO invoice gets a correct *suggested* PO, and the injection fixture cannot change status.
 
 ## Phase 5 — API
