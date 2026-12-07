@@ -1,18 +1,22 @@
 from decimal import Decimal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    gemini_api_key: str = ""
+    gemini_api_key: str = Field(default="", repr=False)  # never shown if the settings are printed
     llm_model: str = "gemini-3.5-flash-lite"
     llm_max_output_tokens: int = 8192
     llm_timeout_ms: int = 60000
     max_pdf_pages: int = 20
     upload_dir: str = "data/uploads"
     eval_call_delay_s: float = 7.0
+    # Optional: set paid-tier prices (INR per million tokens) so `make eval` can estimate cost.
+    llm_price_in_inr_per_mtok: float = 0.0
+    llm_price_out_inr_per_mtok: float = 0.0
     llm_max_agent_steps: int = 8
     db_url: str = "sqlite:///data/matchmind.db"
     buyer_gstin: str = "27AAACZ1234F1ZL"

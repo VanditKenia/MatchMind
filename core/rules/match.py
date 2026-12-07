@@ -127,6 +127,11 @@ def _line_checks(
 
 
 def _total_check(inv: ExtractedInvoice, cfg: Settings) -> list[Finding]:
+    # A total the extractor could not read is a placeholder with confidence exactly 0 (see
+    # extract._fill_unreadable). Comparing it to the lines would only add a bogus mismatch on top
+    # of the LOW_EXTRACTION_CONFIDENCE finding that already says the field is unreliable.
+    if any(c.field == "total" and c.confidence == 0 for c in inv.confidences):
+        return []
     computed = sum((ln.amount for ln in inv.line_items), Decimal(0)) + sum(
         (t.amount for t in inv.taxes), Decimal(0)
     )

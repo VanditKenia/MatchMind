@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.api import ask, config, invoices, metrics
 from app.deps import get_session_factory
+from core.safelog import install_redaction
 
 log = logging.getLogger(__name__)
 
@@ -15,6 +16,7 @@ log = logging.getLogger(__name__)
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     """Prepare the database once at start-up (tables on a first run, the Ask views on an older
     file), so every endpoint, including /ask which opens its own read-only connection, sees it."""
+    install_redaction()
     get_session_factory()
     yield
 

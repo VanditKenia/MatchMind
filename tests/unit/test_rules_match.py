@@ -63,3 +63,22 @@ def test_po_not_found_and_closed_and_currency_and_vendor() -> None:
 def test_total_mismatch_boundary() -> None:
     assert C.TOTAL_MISMATCH in codes(check_match(invoice(total=D("11800.01") + D(1)), ctx()))
     assert C.TOTAL_MISMATCH not in codes(check_match(invoice(total=D("11801.00")), ctx()))
+
+
+def test_an_unreadable_total_does_not_also_raise_total_mismatch() -> None:
+    from core.models import FieldConfidence
+
+    placeholder = invoice(total=D(0), confidences=[FieldConfidence(field="total", confidence=0.0)])
+    assert C.TOTAL_MISMATCH not in codes(
+        check_match(placeholder, ctx())
+    )  # already LOW_EXTRACTION_CONFIDENCE
+    low_but_read = invoice(
+        total=D("12000.00"), confidences=[FieldConfidence(field="total", confidence=0.5)]
+    )
+    assert C.TOTAL_MISMATCH in codes(
+        check_match(low_but_read, ctx())
+    )  # a value that was read is still checked
+    no_confidences = invoice(total=D("12000.00"))
+    assert C.TOTAL_MISMATCH in codes(
+        check_match(no_confidences, ctx())
+    )  # annotations carry none: unchanged
