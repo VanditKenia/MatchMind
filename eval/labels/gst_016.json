@@ -1,0 +1,59 @@
+{
+  "invoice_id": "gst_016",
+  "file": "gst_016.pdf",
+  "fields": {
+    "invoice_number": "YAM/26-27/4492",
+    "invoice_date": "2026-10-21",
+    "vendor_name": "Yamuna Print Solutions",
+    "vendor_gstin": "07NJXZU3503B1Z0",
+    "po_number": "PO-1016",
+    "currency": "INR",
+    "subtotal": "56473.34",
+    "total": "63250.14",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Cotton bedsheet set",
+        "hsn_sac": "6302",
+        "unit": "SET",
+        "quantity": "44",
+        "unit_price": "834.48",
+        "amount": "36717.12",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "11",
+        "unit_price": "1796.02",
+        "amount": "19756.22",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "12",
+        "amount": "6776.80"
+      }
+    ],
+    "vendor_address": "Plot 52, MIDC, New Delhi, Delhi",
+    "vendor_bank_account_last4": "5168",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "GSTIN_INVALID",
+      "line_no": null
+    },
+    {
+      "code": "VENDOR_MISMATCH",
+      "line_no": null
+    }
+  ],
+  "expected_status": "BLOCKED"
+}

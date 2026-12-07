@@ -1,0 +1,65 @@
+{
+  "invoice_id": "gst_003",
+  "file": "gst_003.pdf",
+  "fields": {
+    "invoice_number": "SAH/26-27/9005",
+    "invoice_date": "2026-09-11",
+    "vendor_name": "Sahyadri Provisions Pvt Ltd",
+    "vendor_gstin": "27XDAJH3218C1ZX",
+    "po_number": "PO-1003",
+    "currency": "INR",
+    "subtotal": "344347.91",
+    "total": "406330.53",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Four-drawer steel cabinet",
+        "hsn_sac": "9403",
+        "unit": "PCS",
+        "quantity": "28",
+        "unit_price": "9198.87",
+        "amount": "257568.36",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 2,
+        "description": "Laser printer toner cartridge",
+        "hsn_sac": "8443",
+        "unit": "PCS",
+        "quantity": "15",
+        "unit_price": "4590.29",
+        "amount": "68854.35",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 3,
+        "description": "Copper wire 2.5 sq mm, 90 m coil",
+        "hsn_sac": "8544",
+        "unit": "COIL",
+        "quantity": "5",
+        "unit_price": "3585.04",
+        "amount": "17925.20",
+        "tax_rate_pct": "18"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "9",
+        "amount": "30991.31"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "9",
+        "amount": "30991.31"
+      }
+    ],
+    "vendor_address": "Plot 55, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "9674",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

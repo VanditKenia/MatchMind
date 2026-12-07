@@ -1,0 +1,65 @@
+{
+  "invoice_id": "gst_011",
+  "file": "gst_011.pdf",
+  "fields": {
+    "invoice_number": "NAR/26-27/5673",
+    "invoice_date": "2026-10-05",
+    "vendor_name": "Narmada Packaging Co",
+    "vendor_gstin": "24YHKCH1647X1ZN",
+    "po_number": "PO-1011",
+    "currency": "INR",
+    "subtotal": "97577.02",
+    "total": "109286.26",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "LED street light 60 W",
+        "hsn_sac": "8539",
+        "unit": "PCS",
+        "quantity": "8",
+        "unit_price": "2415.79",
+        "amount": "19326.32",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Cotton bedsheet set",
+        "hsn_sac": "6302",
+        "unit": "SET",
+        "quantity": "29",
+        "unit_price": "650.70",
+        "amount": "18870.30",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 3,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "29",
+        "unit_price": "2047.60",
+        "amount": "59380.40",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "12",
+        "amount": "11709.24"
+      }
+    ],
+    "vendor_address": "Plot 21, MIDC, Ahmedabad, Gujarat",
+    "vendor_bank_account_last4": "5977",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "QTY_EXCEEDS_PO",
+      "line_no": 1
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

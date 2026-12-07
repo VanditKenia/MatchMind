@@ -1,0 +1,60 @@
+{
+  "invoice_id": "gst_002",
+  "file": "gst_002.pdf",
+  "fields": {
+    "invoice_number": "MAR/26-27/3927",
+    "invoice_date": "2026-09-09",
+    "vendor_name": "Marina Home Products Pvt Ltd",
+    "vendor_gstin": "33MMGYJ1928H1ZF",
+    "po_number": "PO-1002",
+    "currency": "INR",
+    "subtotal": "281298.05",
+    "total": "331931.70",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Copper wire 2.5 sq mm, 90 m coil",
+        "hsn_sac": "8544",
+        "unit": "COIL",
+        "quantity": "15",
+        "unit_price": "3394.70",
+        "amount": "50920.50",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 2,
+        "description": "Ergonomic office chair",
+        "hsn_sac": "9401",
+        "unit": "PCS",
+        "quantity": "5",
+        "unit_price": "6392.92",
+        "amount": "31964.60",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 3,
+        "description": "Laser printer toner cartridge",
+        "hsn_sac": "8443",
+        "unit": "PCS",
+        "quantity": "51",
+        "unit_price": "3890.45",
+        "amount": "198412.95",
+        "tax_rate_pct": "18"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "18",
+        "amount": "50633.65"
+      }
+    ],
+    "vendor_address": "Plot 60, MIDC, Chennai, Tamil Nadu",
+    "vendor_bank_account_last4": "2677",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

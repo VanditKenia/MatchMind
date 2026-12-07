@@ -1,0 +1,60 @@
+{
+  "invoice_id": "gst_006",
+  "file": "gst_006.pdf",
+  "fields": {
+    "invoice_number": "SAB/26-27/4770",
+    "invoice_date": "2026-09-21",
+    "vendor_name": "Sabarmati Foods Pvt Ltd",
+    "vendor_gstin": "24JEHUU4969N1Z2",
+    "po_number": "PO-1006",
+    "currency": "INR",
+    "subtotal": "106960.82",
+    "total": "119796.12",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Plastic storage drum 200 L",
+        "hsn_sac": "3923",
+        "unit": "PCS",
+        "quantity": "12",
+        "unit_price": "1262.46",
+        "amount": "15149.52",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "19",
+        "unit_price": "1783.92",
+        "amount": "33894.48",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 3,
+        "description": "LED street light 60 W",
+        "hsn_sac": "8539",
+        "unit": "PCS",
+        "quantity": "26",
+        "unit_price": "2227.57",
+        "amount": "57916.82",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "12",
+        "amount": "12835.30"
+      }
+    ],
+    "vendor_address": "Plot 29, MIDC, Ahmedabad, Gujarat",
+    "vendor_bank_account_last4": "5930",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

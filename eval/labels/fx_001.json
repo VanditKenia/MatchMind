@@ -1,0 +1,12 @@
+{
+  "invoice_id": "fx_001",
+  "file": "fx_001.pdf",
+  "fields": {},
+  "expected_findings": [
+    {
+      "code": "LOW_EXTRACTION_CONFIDENCE",
+      "line_no": null
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

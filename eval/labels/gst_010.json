@@ -1,0 +1,70 @@
+{
+  "invoice_id": "gst_010",
+  "file": "gst_010.pdf",
+  "fields": {
+    "invoice_number": "KON/26-27/4872",
+    "invoice_date": "2026-10-01",
+    "vendor_name": "Konkan Electricals LLP",
+    "vendor_gstin": "27BACGH8908G1Z7",
+    "po_number": "PO-1010",
+    "currency": "INR",
+    "subtotal": "195850.26",
+    "total": "219352.30",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "56",
+        "unit_price": "1828.33",
+        "amount": "102386.48",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Cotton bedsheet set",
+        "hsn_sac": "6302",
+        "unit": "SET",
+        "quantity": "8",
+        "unit_price": "863.69",
+        "amount": "6909.52",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 3,
+        "description": "LED street light 60 W",
+        "hsn_sac": "8539",
+        "unit": "PCS",
+        "quantity": "39",
+        "unit_price": "2219.34",
+        "amount": "86554.26",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "6",
+        "amount": "11751.02"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "6",
+        "amount": "11751.02"
+      }
+    ],
+    "vendor_address": "Plot 54, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "8928",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "QTY_EXCEEDS_RECEIPT",
+      "line_no": 1
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

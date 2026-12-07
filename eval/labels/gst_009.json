@@ -1,0 +1,75 @@
+{
+  "invoice_id": "gst_009",
+  "file": "gst_009.pdf",
+  "fields": {
+    "invoice_number": "YAM/26-27/7912",
+    "invoice_date": "2026-09-28",
+    "vendor_name": "Yamuna Print Solutions",
+    "vendor_gstin": "07NJXZU3503B1Z6",
+    "po_number": "PO-1009",
+    "currency": "INR",
+    "subtotal": "145038.86",
+    "total": "162443.52",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Cotton bedsheet set",
+        "hsn_sac": "6302",
+        "unit": "SET",
+        "quantity": "30",
+        "unit_price": "888.62",
+        "amount": "26658.60",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Plastic storage drum 200 L",
+        "hsn_sac": "3923",
+        "unit": "PCS",
+        "quantity": "26",
+        "unit_price": "1171.61",
+        "amount": "30461.86",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 3,
+        "description": "LED street light 60 W",
+        "hsn_sac": "8539",
+        "unit": "PCS",
+        "quantity": "20",
+        "unit_price": "2451.12",
+        "amount": "49022.40",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 4,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "17",
+        "unit_price": "2288.00",
+        "amount": "38896.00",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "12",
+        "amount": "17404.66"
+      }
+    ],
+    "vendor_address": "Plot 52, MIDC, New Delhi, Delhi",
+    "vendor_bank_account_last4": "5168",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "PRICE_VARIANCE",
+      "line_no": 2
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

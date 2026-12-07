@@ -1,0 +1,75 @@
+{
+  "invoice_id": "gst_005",
+  "file": "gst_005.pdf",
+  "fields": {
+    "invoice_number": "KON/26-27/4295",
+    "invoice_date": "2026-09-18",
+    "vendor_name": "Konkan Electricals LLP",
+    "vendor_gstin": "27BACGH8908G1Z7",
+    "po_number": "PO-1005",
+    "currency": "INR",
+    "subtotal": "422392.10",
+    "total": "443511.70",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Black tea, 20 kg carton",
+        "hsn_sac": "0902",
+        "unit": "CTN",
+        "quantity": "38",
+        "unit_price": "4643.51",
+        "amount": "176453.38",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 2,
+        "description": "Whole wheat flour, 50 kg bag",
+        "hsn_sac": "1101",
+        "unit": "BAG",
+        "quantity": "43",
+        "unit_price": "2177.30",
+        "amount": "93623.90",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 3,
+        "description": "Basmati rice, 25 kg bag",
+        "hsn_sac": "1006",
+        "unit": "BAG",
+        "quantity": "18",
+        "unit_price": "1753.43",
+        "amount": "31561.74",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 4,
+        "description": "Refined sunflower oil, 15 L tin",
+        "hsn_sac": "1512",
+        "unit": "TIN",
+        "quantity": "53",
+        "unit_price": "2278.36",
+        "amount": "120753.08",
+        "tax_rate_pct": "5"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "2.5",
+        "amount": "10559.80"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "2.5",
+        "amount": "10559.80"
+      }
+    ],
+    "vendor_address": "Plot 54, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "8928",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

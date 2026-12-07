@@ -1,0 +1,64 @@
+{
+  "invoice_id": "gst_014",
+  "file": "gst_014.pdf",
+  "fields": {
+    "invoice_number": "BHI/26-27/9565",
+    "invoice_date": "2026-10-14",
+    "vendor_name": "Bhima Fasteners Pvt Ltd",
+    "vendor_gstin": "27ETSCB1226W1ZL",
+    "po_number": "PO-1014",
+    "currency": "INR",
+    "subtotal": "126103.55",
+    "total": "141235.97",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Stainless steel pressure cooker 5 L",
+        "hsn_sac": "7323",
+        "unit": "PCS",
+        "quantity": "43",
+        "unit_price": "1752.09",
+        "amount": "75339.87",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Plastic storage drum 200 L",
+        "hsn_sac": "3923",
+        "unit": "PCS",
+        "quantity": "44",
+        "unit_price": "1153.72",
+        "amount": "50763.68",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "6",
+        "amount": "7566.21"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "6",
+        "amount": "7566.21"
+      }
+    ],
+    "vendor_address": "Plot 50, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "1040",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "BANK_DETAILS_CHANGED",
+      "line_no": null
+    },
+    {
+      "code": "PO_CLOSED",
+      "line_no": null
+    }
+  ],
+  "expected_status": "BLOCKED"
+}

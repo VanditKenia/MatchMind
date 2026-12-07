@@ -1,0 +1,64 @@
+{
+  "invoice_id": "gst_015",
+  "file": "gst_015.pdf",
+  "fields": {
+    "invoice_number": "MAR/26-27/5915",
+    "invoice_date": "2026-10-18",
+    "vendor_name": "Marina Home Products Pvt Ltd",
+    "vendor_gstin": "33MMGYJ1928H1ZF",
+    "po_number": "PO-1015",
+    "currency": "INR",
+    "subtotal": "39858.15",
+    "total": "44641.13",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Plastic storage drum 200 L",
+        "hsn_sac": "392",
+        "unit": "PCS",
+        "quantity": "21",
+        "unit_price": "1359.38",
+        "amount": "28546.98",
+        "tax_rate_pct": "12"
+      },
+      {
+        "line_no": 2,
+        "description": "Cotton bedsheet set",
+        "hsn_sac": "6302",
+        "unit": "SET",
+        "quantity": "13",
+        "unit_price": "870.09",
+        "amount": "11311.17",
+        "tax_rate_pct": "12"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "6",
+        "amount": "2391.49"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "6",
+        "amount": "2391.49"
+      }
+    ],
+    "vendor_address": "Plot 60, MIDC, Chennai, Tamil Nadu",
+    "vendor_bank_account_last4": "2677",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "TAX_TYPE_MISMATCH",
+      "line_no": null
+    },
+    {
+      "code": "HSN_INVALID",
+      "line_no": 1
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

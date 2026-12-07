@@ -1,0 +1,55 @@
+{
+  "invoice_id": "gst_013",
+  "file": "gst_013.pdf",
+  "fields": {
+    "invoice_number": "CHA/26-27/4853",
+    "invoice_date": "2026-10-10",
+    "vendor_name": "Charminar Hardware Pvt Ltd",
+    "vendor_gstin": "36JCGVZ5376X1ZG",
+    "po_number": "PO-1013",
+    "currency": "INR",
+    "subtotal": "258408.60",
+    "total": "304922.15",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Copper wire 2.5 sq mm, 90 m coil",
+        "hsn_sac": "8544",
+        "unit": "COIL",
+        "quantity": "59",
+        "unit_price": "3043.56",
+        "amount": "179570.04",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 2,
+        "description": "Four-drawer steel cabinet",
+        "hsn_sac": "9403",
+        "unit": "PCS",
+        "quantity": "9",
+        "unit_price": "8759.84",
+        "amount": "78838.56",
+        "tax_rate_pct": "18"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "18",
+        "amount": "46513.55"
+      }
+    ],
+    "vendor_address": "Plot 19, MIDC, Hyderabad, Telangana",
+    "vendor_bank_account_last4": "7517",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "VENDOR_MISMATCH",
+      "line_no": null
+    }
+  ],
+  "expected_status": "BLOCKED"
+}

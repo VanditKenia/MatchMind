@@ -1,0 +1,19 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.black]
+line-length = 100
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["core.ingest", "core.extract"]
+disallow_untyped_calls = false  # PyMuPDF ships no type hints
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,12 @@
+{
+  "invoice_id": "fx_002",
+  "file": "fx_002.pdf",
+  "fields": {},
+  "expected_findings": [
+    {
+      "code": "EXTRACTION_FAILED",
+      "line_no": null
+    }
+  ],
+  "expected_status": "BLOCKED"
+}

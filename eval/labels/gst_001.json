@@ -1,0 +1,65 @@
+{
+  "invoice_id": "gst_001",
+  "file": "gst_001.pdf",
+  "fields": {
+    "invoice_number": "MUL/26-27/9797",
+    "invoice_date": "2026-09-06",
+    "vendor_name": "Mulund Office Supplies",
+    "vendor_gstin": "27DCNDM5940R1ZA",
+    "po_number": "PO-1001",
+    "currency": "INR",
+    "subtotal": "636896.37",
+    "total": "751537.71",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Four-drawer steel cabinet",
+        "hsn_sac": "9403",
+        "unit": "PCS",
+        "quantity": "60",
+        "unit_price": "9670.52",
+        "amount": "580231.20",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 2,
+        "description": "Ergonomic office chair",
+        "hsn_sac": "9401",
+        "unit": "PCS",
+        "quantity": "5",
+        "unit_price": "6283.32",
+        "amount": "31416.60",
+        "tax_rate_pct": "18"
+      },
+      {
+        "line_no": 3,
+        "description": "Industrial bearing 6205",
+        "hsn_sac": "8482",
+        "unit": "PCS",
+        "quantity": "51",
+        "unit_price": "495.07",
+        "amount": "25248.57",
+        "tax_rate_pct": "18"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "9",
+        "amount": "57320.67"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "9",
+        "amount": "57320.67"
+      }
+    ],
+    "vendor_address": "Plot 16, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "8785",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

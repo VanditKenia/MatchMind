@@ -1,0 +1,55 @@
+{
+  "invoice_id": "gst_007",
+  "file": "gst_007.pdf",
+  "fields": {
+    "invoice_number": "KON/26-27/9423",
+    "invoice_date": "2026-09-22",
+    "vendor_name": "Konkan Electricals LLP",
+    "vendor_gstin": "27BACGH8908G1Z7",
+    "po_number": "PO-1007",
+    "currency": "INR",
+    "subtotal": "248770.62",
+    "total": "261209.16",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Basmati rice, 25 kg bag",
+        "hsn_sac": "1006",
+        "unit": "BAG",
+        "quantity": "9",
+        "unit_price": "1420.58",
+        "amount": "12785.22",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 2,
+        "description": "Black tea, 20 kg carton",
+        "hsn_sac": "0902",
+        "unit": "CTN",
+        "quantity": "60",
+        "unit_price": "3933.09",
+        "amount": "235985.40",
+        "tax_rate_pct": "5"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "2.5",
+        "amount": "6219.27"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "2.5",
+        "amount": "6219.27"
+      }
+    ],
+    "vendor_address": "Plot 54, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "8928",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}

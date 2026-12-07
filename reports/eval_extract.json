@@ -1,0 +1,162 @@
+{
+  "accuracy": 1.0,
+  "target": 0.85,
+  "fields": {
+    "invoice_number": [
+      11,
+      11
+    ],
+    "vendor_name": [
+      11,
+      11
+    ],
+    "vendor_gstin": [
+      11,
+      11
+    ],
+    "po_number": [
+      11,
+      11
+    ],
+    "currency": [
+      11,
+      11
+    ],
+    "buyer_gstin": [
+      11,
+      11
+    ],
+    "vendor_bank_account_last4": [
+      11,
+      11
+    ],
+    "place_of_supply_state_code": [
+      11,
+      11
+    ],
+    "jurisdiction": [
+      11,
+      11
+    ],
+    "invoice_date": [
+      11,
+      11
+    ],
+    "subtotal": [
+      11,
+      11
+    ],
+    "total": [
+      11,
+      11
+    ],
+    "line_count": [
+      11,
+      11
+    ],
+    "line.description": [
+      35,
+      35
+    ],
+    "line.hsn_sac": [
+      35,
+      35
+    ],
+    "line.quantity": [
+      35,
+      35
+    ],
+    "line.unit_price": [
+      35,
+      35
+    ],
+    "line.amount": [
+      35,
+      35
+    ],
+    "tax_count": [
+      11,
+      11
+    ],
+    "tax.amount": [
+      17,
+      17
+    ]
+  },
+  "invoices": {
+    "gst_001": {
+      "correct": 31,
+      "total": 31,
+      "flags": [],
+      "tokens": 1670
+    },
+    "gst_002": {
+      "correct": 30,
+      "total": 30,
+      "flags": [],
+      "tokens": 1637
+    },
+    "gst_003": {
+      "correct": 31,
+      "total": 31,
+      "flags": [],
+      "tokens": 1693
+    },
+    "gst_004": {
+      "correct": 30,
+      "total": 30,
+      "flags": [],
+      "tokens": 1660
+    },
+    "gst_005": {
+      "correct": 36,
+      "total": 36,
+      "flags": [],
+      "tokens": 1865
+    },
+    "gst_006": {
+      "correct": 30,
+      "total": 30,
+      "flags": [],
+      "tokens": 1637
+    },
+    "gst_007": {
+      "correct": 26,
+      "total": 26,
+      "flags": [],
+      "tokens": 1578
+    },
+    "gst_008": {
+      "correct": 35,
+      "total": 35,
+      "flags": [],
+      "tokens": 1761
+    },
+    "gst_009": {
+      "correct": 35,
+      "total": 35,
+      "flags": [],
+      "tokens": 1765
+    },
+    "gst_010": {
+      "correct": 31,
+      "total": 31,
+      "flags": [],
+      "tokens": 1693
+    },
+    "gst_001.png": {
+      "correct": 31,
+      "total": 31,
+      "flags": [],
+      "tokens": 2482
+    }
+  },
+  "unscored": [],
+  "fx_001": [
+    "LOW_EXTRACTION_CONFIDENCE"
+  ],
+  "fx_002": [
+    "EXTRACTION_FAILED"
+  ],
+  "model": "gemini-3.5-flash-lite"
+}

@@ -1,0 +1,70 @@
+{
+  "invoice_id": "gst_017",
+  "file": "gst_017.pdf",
+  "fields": {
+    "invoice_number": "DEC/26-27/9666",
+    "invoice_date": "2026-10-23",
+    "vendor_name": "Deccan Steelworks Pvt Ltd",
+    "vendor_gstin": "27HRVJA2654E1ZW",
+    "po_number": "PO-1017",
+    "currency": "INR",
+    "subtotal": "274321.87",
+    "total": "288077.97",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Basmati rice, 25 kg bag",
+        "hsn_sac": "1006",
+        "unit": "BAG",
+        "quantity": "23",
+        "unit_price": "1503.38",
+        "amount": "34577.74",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 2,
+        "description": "Black tea, 20 kg carton",
+        "hsn_sac": "0902",
+        "unit": "CTN",
+        "quantity": "33",
+        "unit_price": "4592.80",
+        "amount": "151562.40",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 3,
+        "description": "Refined sunflower oil, 15 L tin",
+        "hsn_sac": "1512",
+        "unit": "TIN",
+        "quantity": "39",
+        "unit_price": "2261.07",
+        "amount": "88181.73",
+        "tax_rate_pct": "5"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "CGST",
+        "rate_pct": "2.5",
+        "amount": "6858.05"
+      },
+      {
+        "type": "SGST",
+        "rate_pct": "2.5",
+        "amount": "6898.05"
+      }
+    ],
+    "vendor_address": "Plot 44, MIDC, Pune, Maharashtra",
+    "vendor_bank_account_last4": "3527",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [
+    {
+      "code": "TAX_AMOUNT_MISMATCH",
+      "line_no": null
+    }
+  ],
+  "expected_status": "EXCEPTION"
+}

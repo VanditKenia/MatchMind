@@ -1,0 +1,60 @@
+{
+  "invoice_id": "gst_004",
+  "file": "gst_004.pdf",
+  "fields": {
+    "invoice_number": "KAV/26-27/2133",
+    "invoice_date": "2026-09-14",
+    "vendor_name": "Kaveri Industrial Traders",
+    "vendor_gstin": "29NCUKX9593Z1Z2",
+    "po_number": "PO-1004",
+    "currency": "INR",
+    "subtotal": "153617.41",
+    "total": "161298.28",
+    "line_items": [
+      {
+        "line_no": 1,
+        "description": "Whole wheat flour, 50 kg bag",
+        "hsn_sac": "1101",
+        "unit": "BAG",
+        "quantity": "20",
+        "unit_price": "2475.41",
+        "amount": "49508.20",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 2,
+        "description": "Basmati rice, 25 kg bag",
+        "hsn_sac": "1006",
+        "unit": "BAG",
+        "quantity": "41",
+        "unit_price": "1451.61",
+        "amount": "59516.01",
+        "tax_rate_pct": "5"
+      },
+      {
+        "line_no": 3,
+        "description": "Black tea, 20 kg carton",
+        "hsn_sac": "0902",
+        "unit": "CTN",
+        "quantity": "10",
+        "unit_price": "4459.32",
+        "amount": "44593.20",
+        "tax_rate_pct": "5"
+      }
+    ],
+    "taxes": [
+      {
+        "type": "IGST",
+        "rate_pct": "5",
+        "amount": "7680.87"
+      }
+    ],
+    "vendor_address": "Plot 6, MIDC, Bengaluru, Karnataka",
+    "vendor_bank_account_last4": "1139",
+    "buyer_gstin": "27AAACZ1234F1ZL",
+    "place_of_supply_state_code": "27",
+    "jurisdiction": "IN"
+  },
+  "expected_findings": [],
+  "expected_status": "AUTO_APPROVED"
+}
