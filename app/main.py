@@ -1,13 +1,25 @@
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import ask, config, invoices, metrics
+from app.deps import get_session_factory
 
 log = logging.getLogger(__name__)
 
-app = FastAPI(title="MatchMind", version="0.5.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Prepare the database once at start-up (tables on a first run, the Ask views on an older
+    file), so every endpoint, including /ask which opens its own read-only connection, sees it."""
+    get_session_factory()
+    yield
+
+
+app = FastAPI(title="MatchMind", version="0.7.0", lifespan=lifespan)
 app.include_router(invoices.router)
 app.include_router(metrics.router)
 app.include_router(ask.router)

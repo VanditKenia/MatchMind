@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     allow_blocked_approval: bool = False
     override_min_chars: int = 15
     max_files_per_upload: int = 50
+    # Ask your invoices: row cap and wall-clock limit for the generated query.
+    ask_row_limit: int = 200
+    ask_timeout_seconds: float = 3.0
     # Open question 3: invoice against GRN-to-date; no waiting for full receipt.
     match_against: str = "GRN_TO_DATE"
     docile_token: str = ""

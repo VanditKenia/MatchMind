@@ -126,3 +126,9 @@ def reprocess(invoice_id: str, actor: str) -> dict[str, Any]:
 
 def email_draft(invoice_id: str, actor: str) -> dict[str, Any]:
     return _json("POST", f"/invoices/{invoice_id}/email-draft", actor)  # type: ignore[no-any-return]
+
+
+def ask(question: str) -> dict[str, Any]:
+    """Natural-language question -> {sql, columns, rows, row_count, truncated, chart_hint}.
+    A refused or unanswerable question raises ApiError(422) with a sentence safe to show."""
+    return _json("POST", "/ask", json={"question": question})  # type: ignore[no-any-return]

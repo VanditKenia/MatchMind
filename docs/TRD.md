@@ -235,8 +235,10 @@ Processing runs via FastAPI `BackgroundTasks` (v1); UI polls status.
 ## 9. Ask-your-invoices (NL → SQL)
 
 1. LLM gets schema of an allowlisted **view set** only (`v_invoices`, `v_findings`, `v_vendors`).
-2. Generated SQL parsed by `sqlglot`; reject unless single `SELECT`, only allowlisted views, no PRAGMA/ATTACH.
-3. Executed on a **read-only** SQLite connection (`mode=ro` URI), `LIMIT 500` enforced, 3 s timeout.
+2. Generated SQL parsed by `sqlglot`; reject unless it is a single plain `SELECT` over the allowlisted views only (no UNION, recursion, table-valued functions, qualified names, PRAGMA/ATTACH/writes) using only allowlisted functions. What executes is the parse tree re-serialised without comments, never the model's text.
+3. Executed on a **read-only** SQLite connection (`mode=ro` URI, `query_only`, an authorizer that permits only SELECT/READ/FUNCTION), `LIMIT 200` forced (added, or lowered if larger/non-numeric), 3 s timeout (`ASK_ROW_LIMIT`, `ASK_TIMEOUT_SECONDS`).
+4. The model gets the view schema and the question only, never row data; results are never sent back to it. The views (`core/db/views.sql`) expose safe columns only: no bank digits, vendor emails, file paths, extracted JSON, notes, drafts, audit or trace rows.
+5. `POST /ask` returns `{sql, columns, rows, row_count, truncated, chart_hint}`; a refused or unanswerable question is a 422 `{message, reason}` and is never run. `chart_hint` is computed from the result shape (two columns, category + number, 2+ rows).
 
 ## 10. Error handling
 

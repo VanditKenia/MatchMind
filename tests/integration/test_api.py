@@ -5,80 +5,25 @@ already processed when we GET it.
 """
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.deps import get_cfg, get_llm_factory, get_session_factory
+from app.deps import get_llm_factory
 from app.main import app
-from core.config import Settings
 from core.db import models as m
 from core.db import repo
 from core.llm import LLMError
-from tests.fakes import FakeLLM, blank_pdf, final
-from tests.integration.conftest import World
-
-OK = final(
-    '{"summary": "Checked.", "suggested_po": null, "reviewer_hint": null, "email_needed": false}'
+from tests.fakes import FakeLLM, blank_pdf
+from tests.integration.conftest import (
+    EMAIL,
+    OK,
+    Api,
+    World,
 )
-EMAIL = {
-    "subject": "Invoice question",
-    "intro": "Dear supplier, we reviewed your invoice.",
-    "closing": "Kind regards, Accounts Payable",
-}
-
-
-class Api:
-    def __init__(self, world: World, client: TestClient, llm: FakeLLM) -> None:
-        self.world, self.client, self.llm = world, client, llm
-
-    def upload(self, inv_id: str) -> str:
-        data = self.world.file(inv_id)
-        r = self.client.post(
-            "/invoices", files=[("files", (f"{inv_id}.pdf", data, "application/pdf"))]
-        )
-        assert r.status_code == 202, r.text
-        return str(r.json()["invoices"][0]["id"])
-
-    def detail(self, invoice_id: str) -> dict[str, Any]:
-        r = self.client.get(f"/invoices/{invoice_id}")
-        assert r.status_code == 200
-        return r.json()  # type: ignore[no-any-return]
-
-    def act(
-        self, invoice_id: str, action: str, comment: str | None = None, who: str = "priya"
-    ) -> Any:
-        return self.client.post(
-            f"/invoices/{invoice_id}/actions",
-            json={"action": action, "comment": comment},
-            headers={"X-Reviewer": who},
-        )
-
-    def use_cfg(self, **over: Any) -> Settings:
-        cfg = self.world.cfg.model_copy(update=over)
-        app.dependency_overrides[get_cfg] = lambda: cfg
-        return cfg
-
-
-@pytest.fixture
-def make_api(world: World) -> Iterator[Callable[..., Api]]:
-    def build(*ids: str, extra: list[Any] | None = None, steps: int | None = None) -> Api:
-        llm = FakeLLM(
-            *[world.payload(i) for i in ids],
-            *(extra or []),
-            steps=[OK] * (steps if steps is not None else len(ids)),
-        )
-        app.dependency_overrides[get_session_factory] = lambda: world.factory
-        app.dependency_overrides[get_llm_factory] = lambda: (lambda: llm)
-        app.dependency_overrides[get_cfg] = lambda: world.cfg
-        return Api(world, TestClient(app, raise_server_exceptions=False), llm)
-
-    yield build
-    app.dependency_overrides.clear()
 
 
 def test_upload_process_approve_and_audit_trail(make_api: Callable[..., Api]) -> None:
@@ -469,7 +414,7 @@ def test_unhandled_error_returns_a_generic_500(
     assert r.status_code == 500 and r.json() == {"detail": "Internal server error."}
 
 
-def test_docs_openapi_health_and_ask_stub(make_api: Callable[..., Api]) -> None:
+def test_docs_openapi_and_health(make_api: Callable[..., Api]) -> None:
     api = make_api()
     assert api.client.get("/docs").status_code == 200
     paths = api.client.get("/openapi.json").json()["paths"]
@@ -485,7 +430,9 @@ def test_docs_openapi_health_and_ask_stub(make_api: Callable[..., Api]) -> None:
         "/health",
     } <= set(paths)
     assert api.client.get("/health").json() == {"status": "ok"}
-    assert api.client.post("/ask", json={"question": "top vendors?"}).status_code == 501
+    assert (
+        api.client.post("/ask", json={"question": ""}).status_code == 422
+    )  # real endpoint now (Phase 7)
     empty = api.client.get("/metrics").json()
     assert empty["invoices"] == 0 and empty["stp_rate"] is None and empty["llm_calls"] == 0
 

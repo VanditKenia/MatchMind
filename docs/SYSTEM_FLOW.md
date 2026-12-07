@@ -124,7 +124,7 @@ flowchart LR
     Q[Question] --> P[Prompt with view schemas only] --> L[Gemini] --> SQL[SQL text]
     SQL --> G{sqlglot guard:<br/>single SELECT?<br/>allowlisted views?}
     G -- no --> X[Reject with message]
-    G -- yes --> LIM[Force LIMIT 500] --> RO[(Read-only connection, 3 s timeout)] --> OUT[Table + chart]
+    G -- yes --> LIM[Force LIMIT 200] --> RO[(Read-only connection, 3 s timeout)] --> OUT[Table + chart]
 ```
 
 ## 6. Evaluation flow

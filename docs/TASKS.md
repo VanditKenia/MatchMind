@@ -46,8 +46,8 @@ Work top to bottom. Each phase ends with its **Done when** check passing. Commit
 **Done when:** full demo path works end to end in the browser.
 
 ## Phase 7 — Ask (P2, skip if short on time)
-- [ ] `core/ask.py` with sqlglot guard, read-only connection, `prompts/ask.md`, Ask page
-- [ ] security tests for SQL guard
+- [x] `core/ask.py` with sqlglot guard, read-only connection, `prompts/ask.md`, Ask page
+- [x] security tests for SQL guard
 
 ## Phase 8 — Eval & polish
 - [ ] `eval/run_eval.py` → `reports/eval.md`

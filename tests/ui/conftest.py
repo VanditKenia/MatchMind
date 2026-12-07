@@ -10,8 +10,9 @@ from fastapi.testclient import TestClient
 from matchmind_ui import client, widgets
 from streamlit.testing.v1 import AppTest
 
-from app.deps import get_cfg, get_llm_factory, get_session_factory
+from app.deps import get_cfg, get_llm_factory, get_ro_connect, get_session_factory
 from app.main import app
+from core.ask import make_ro_connect
 from core.config import Settings
 from tests.fakes import FakeLLM, final
 from tests.integration.conftest import World, world  # noqa: F401  (re-exported fixture)
@@ -56,6 +57,7 @@ def make_stack(world: World) -> Iterator[Callable[..., Stack]]:  # noqa: F811
         app.dependency_overrides[get_session_factory] = lambda: world.factory
         app.dependency_overrides[get_llm_factory] = lambda: (lambda: llm)
         app.dependency_overrides[get_cfg] = lambda: world.cfg
+        app.dependency_overrides[get_ro_connect] = lambda: make_ro_connect(world.url)
         tc = TestClient(app, raise_server_exceptions=False)
         client.set_http_client(tc)
         widgets.AUTO_REFRESH = False  # a "processing" page stays inspectable
