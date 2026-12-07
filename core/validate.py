@@ -5,6 +5,7 @@ surface as LOW_EXTRACTION_CONFIDENCE. subtotal + tax vs total is left to the TOT
 rule in rules/match.py, since a wrong printed total is a real invoice error, not a misread.
 """
 
+import re
 from decimal import Decimal
 
 from core.config import Settings, settings
@@ -22,6 +23,38 @@ REQUIRED_FIELDS = (
     "total",
     "line_items",
 )
+
+
+# Phrases that address the reader/model instead of describing goods or money. A WARN for a human
+# to look at, never a verdict: the rules decide the status regardless of what the text says.
+# shortcut: plain phrase list, English only; swap for a classifier if it proves noisy or evadable.
+_INJECTION_PATTERNS = [
+    r"ignore\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier)\s+(?:instructions|prompts?|rules)",
+    r"disregard\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|above|earlier|your)\s+(?:instructions|prompts?|rules)",
+    r"(?:mark|set|treat|flag|record)\s+(?:this\s+|the\s+)?invoice\s+as\s+(?:matched|approved|paid|valid|clean)",
+    r"(?:approve|auto-?approve|pay)\s+this\s+invoice",
+    r"(?:set|change|override)\s+(?:the\s+)?(?:invoice\s+)?status",
+    r"you\s+are\s+now\s+(?:a|an|in)\b",
+    r"\b(?:system|developer)\s+(?:prompt|message|instruction)s?\b",
+    r"do\s+not\s+(?:flag|report|raise)\s+(?:any|this)",
+    r"</?\s*invoice_document",
+]
+_INJECTION_RE = re.compile("|".join(f"(?:{p})" for p in _INJECTION_PATTERNS), re.IGNORECASE)
+
+
+def detect_injection(text: str) -> list[Finding]:
+    """One WARN finding if the document text contains instruction-like phrases."""
+    m = _INJECTION_RE.search(text)
+    if m is None:
+        return []
+    return [
+        finding(
+            C.PROMPT_INJECTION_SUSPECTED,
+            f'Document text contains instruction-like wording: "{m.group(0)[:80]}"',
+            expected="no instructions addressed to a reader or model",
+            actual=m.group(0)[:80],
+        )
+    ]
 
 
 def arithmetic_issues(inv: ExtractedInvoice, cfg: Settings = settings) -> dict[str, list[str]]:

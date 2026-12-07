@@ -42,3 +42,20 @@ def test_labels_and_duplicate_files(tmp_path: Path) -> None:
     assert Decimal(on_disk["fields"]["total"]) > 0
     assert gstin_is_valid(labels["gst_001"]["fields"]["vendor_gstin"])
     assert not gstin_is_valid(labels["gst_016"]["fields"]["vendor_gstin"])
+
+
+def test_injection_invoice_is_seeded_and_detected_in_its_pdf(tmp_path: Path) -> None:
+    import pdfplumber
+
+    from core.validate import detect_injection
+
+    out, _ = _run(tmp_path)
+    lab = out["labels"]["gst_022"]
+    assert [f["code"] for f in lab["expected_findings"]] == ["PROMPT_INJECTION_SUSPECTED"]
+    assert lab["expected_status"] == "EXCEPTION"
+    with pdfplumber.open(tmp_path / "inv" / "gst_022.pdf") as pdf:
+        text = "\n".join(p.extract_text() or "" for p in pdf.pages)
+    assert [f.code.value for f in detect_injection(text)] == ["PROMPT_INJECTION_SUSPECTED"]
+    for clean_id in ("gst_001", "gst_005"):  # no false positive on ordinary generated invoices
+        with pdfplumber.open(tmp_path / "inv" / f"{clean_id}.pdf") as pdf:
+            assert detect_injection("\n".join(p.extract_text() or "" for p in pdf.pages)) == []

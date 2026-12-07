@@ -15,12 +15,14 @@ from sqlalchemy.orm import Session
 from core.config import settings
 from core.db.repo import load_context, to_prior
 from core.db.session import get_engine
-from core.decide import decide_all
-from core.models import ExceptionCode, ExtractedInvoice, PriorInvoice
+from core.decide import decide, decide_all
+from core.models import DEFAULT_SEVERITY, ExceptionCode, ExtractedInvoice, Finding, PriorInvoice
 from core.rules.engine import run_all_rules
 
 ROOT = Path(__file__).resolve().parent.parent
 Key = tuple[str, int | None]
+# Raised from the document itself (extraction stage), so annotations cannot reproduce them.
+EXTRACTION_STAGE = {"LOW_EXTRACTION_CONFIDENCE", "EXTRACTION_FAILED", "PROMPT_INJECTION_SUSPECTED"}
 
 
 def main() -> int:
@@ -34,7 +36,11 @@ def main() -> int:
     priors: list[PriorInvoice] = []
     with Session(get_engine()) as s:
         for lab in labels:  # id order: originals before their duplicates
-            expected: set[Key] = {(f["code"], f["line_no"]) for f in lab["expected_findings"]}
+            expected: set[Key] = {
+                (f["code"], f["line_no"])
+                for f in lab["expected_findings"]
+                if f["code"] not in EXTRACTION_STAGE
+            }
             if not lab["fields"]:  # extraction-stage fixtures; Phase 3
                 skipped.append(lab["invoice_id"])
                 continue
@@ -52,7 +58,13 @@ def main() -> int:
             for code, line in actual - expected:
                 fp[code] += 1
                 misses.append(f"{lab['invoice_id']}: unexpected {code} line={line}")
-            status_ok += decision.status == lab["expected_status"]
+            want = decide(
+                Finding(
+                    code=ExceptionCode(c), severity=DEFAULT_SEVERITY[ExceptionCode(c)], message=""
+                )
+                for c, _ in expected
+            )
+            status_ok += decision.status == want
             if not expected:
                 clean += 1
                 clean_flagged += bool({c for c, _ in actual} - {"HSN_INVALID"})

@@ -22,7 +22,7 @@ from core.llm import Image, LLMClient, LLMError, LLMResult
 from core.models import ExceptionCode as C
 from core.models import ExtractedInvoice, Finding
 from core.rules.base import finding
-from core.validate import REQUIRED_FIELDS, check_extraction
+from core.validate import REQUIRED_FIELDS, check_extraction, detect_injection
 
 log = logging.getLogger(__name__)
 
@@ -183,7 +183,7 @@ def extract_invoice(data: bytes, llm: LLMClient, cfg: Settings = settings) -> Ex
             continue
         return ExtractionResult(
             invoice=inv,
-            findings=check_extraction(inv, cfg),
+            findings=[*check_extraction(inv, cfg), *detect_injection(text)],
             sha256=f.sha256,
             method=method,
             llm_calls=calls,

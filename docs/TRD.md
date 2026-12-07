@@ -157,6 +157,7 @@ CREATE TABLE ground_truth (
 | `HSN_INVALID` | INFO | HSN/SAC not 4, 6 or 8 digits |
 | `LOW_EXTRACTION_CONFIDENCE` | WARN | any required field < threshold |
 | `EXTRACTION_FAILED` | BLOCK | schema invalid after repair retry |
+| `PROMPT_INJECTION_SUSPECTED` | WARN | document text contains instruction-like phrases (`validate.detect_injection`) |
 
 **Status derivation (rules engine, deterministic):**
 - any `BLOCK` → `BLOCKED`

@@ -125,8 +125,12 @@ def test_injection_text_stays_in_the_user_message_as_data() -> None:
     assert "[tag removed]" in call.user_text
     # the model has no way to set status, and the verdict comes only from the rules
     assert r.invoice is not None and "status" not in ExtractedInvoice.model_fields
-    clean = decide_all(run_all_rules(invoice(), ctx())).status
-    assert decide_all(run_all_rules(r.invoice, ctx())).status == clean == "AUTO_APPROVED"
+    # the rules alone still say AUTO_APPROVED; the detector adds a WARN so a human looks, and
+    # nothing in the document can push the status toward approval
+    assert C.PROMPT_INJECTION_SUSPECTED in [f.code for f in r.findings]
+    rules = run_all_rules(r.invoice, ctx())
+    assert decide_all(rules).status == "AUTO_APPROVED"
+    assert decide_all([*rules, *r.findings]).status == "EXCEPTION"
 
 
 def test_bank_numbers_masked_to_last4_before_sending() -> None:
