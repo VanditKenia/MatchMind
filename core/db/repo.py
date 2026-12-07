@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from core.db import models as m
@@ -166,6 +166,7 @@ def save_result(
     steps: list[AgentStepRecord],
     agent_summary: str | None,
     notes: str | None,
+    from_status: str = "RECEIVED",
 ) -> None:
     row = s.get(m.Invoice, invoice_id)
     assert row is not None, "insert_received must run first"
@@ -178,6 +179,17 @@ def save_result(
         row.total = inv.total
         row.extracted_json = json.dumps(inv.model_dump(mode="json"))
     row.status = status
+    s.add(  # every system transition after extraction is audited (SYSTEM_FLOW §3)
+        m.AuditLog(
+            invoice_id=invoice_id,
+            actor="system",
+            action="process",
+            from_status=from_status,
+            to_status=status,
+            comment=None,
+            at=datetime.now(UTC),
+        )
+    )
     row.agent_summary = agent_summary
     if notes:  # keep notes the agent recorded via record_note
         row.notes = "\n".join(filter(None, [row.notes, notes]))
@@ -196,4 +208,80 @@ def save_result(
         for f in findings
     )
     s.add_all(m.AgentStep(invoice_id=invoice_id, **st.model_dump()) for st in steps)
+    s.commit()
+
+
+def set_status(s: Session, invoice_id: str, status: str) -> None:
+    row = s.get(m.Invoice, invoice_id)
+    assert row is not None
+    row.status = status
+    row.updated_at = datetime.now(UTC)
+    s.commit()
+
+
+def clear_results(s: Session, invoice_id: str) -> None:
+    """Drop findings, trace, notes, summary and draft before a reprocess. Audit rows stay."""
+    s.execute(delete(m.FindingRow).where(m.FindingRow.invoice_id == invoice_id))
+    s.execute(delete(m.AgentStep).where(m.AgentStep.invoice_id == invoice_id))
+    row = s.get(m.Invoice, invoice_id)
+    assert row is not None
+    row.notes = row.agent_summary = row.email_draft = None
+    s.commit()
+
+
+def transition(
+    s: Session,
+    invoice_id: str,
+    from_status: str,
+    to_status: str,
+    actor: str,
+    action: str,
+    comment: str | None,
+) -> bool:
+    """Compare-and-set the status and append the audit row in one transaction.
+
+    Returns False if the invoice is no longer in `from_status` (someone else acted first).
+    The audit log is append-only: nothing in this codebase updates or deletes its rows.
+    """
+    now = datetime.now(UTC)
+    res = s.execute(
+        update(m.Invoice)
+        .where(m.Invoice.id == invoice_id, m.Invoice.status == from_status)
+        .values(status=to_status, updated_at=now)
+    )
+    if res.rowcount != 1:  # type: ignore[attr-defined]
+        s.rollback()
+        return False
+    s.add(
+        m.AuditLog(
+            invoice_id=invoice_id,
+            actor=actor,
+            action=action,
+            from_status=from_status,
+            to_status=to_status,
+            comment=comment,
+            at=now,
+        )
+    )
+    s.commit()
+    return True
+
+
+def get_invoice(s: Session, invoice_id: str) -> m.Invoice | None:
+    return s.get(m.Invoice, invoice_id)
+
+
+def log_event(s: Session, invoice_id: str, actor: str, action: str, status: str) -> None:
+    """Audit an action that does not change status (e.g. an email draft)."""
+    s.add(
+        m.AuditLog(
+            invoice_id=invoice_id,
+            actor=actor,
+            action=action,
+            from_status=status,
+            to_status=status,
+            comment=None,
+            at=datetime.now(UTC),
+        )
+    )
     s.commit()

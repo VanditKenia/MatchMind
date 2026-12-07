@@ -36,8 +36,8 @@ Work top to bottom. Each phase ends with its **Done when** check passing. Commit
 **Done when:** a missing-PO invoice gets a correct *suggested* PO, and the injection fixture cannot change status.
 
 ## Phase 5 — API
-- [ ] Endpoints per TRD §8, background processing, audit log on actions
-- [ ] Email draft endpoint + `prompts/email.md`
+- [x] Endpoints per TRD §8, background processing, audit log on actions
+- [x] Email draft endpoint + `prompts/email.md`
 **Done when:** `/docs` works and an upload→process→approve round-trip passes an integration test.
 
 ## Phase 6 — UI

@@ -24,9 +24,11 @@ class Settings(BaseSettings):
     duplicate_window_days: int = 7
     extraction_min_confidence: float = 0.7
     max_upload_mb: int = 10
-    # Open question 2: any reviewer may override BLOCKED, with a reason.
-    blocked_override_role: str = "reviewer"
+    # Open question 2: a BLOCKED invoice cannot be approved through the API (reject or hold only).
+    # Flip to true to allow an override; it then needs a comment of override_min_chars or more.
+    allow_blocked_approval: bool = False
     override_min_chars: int = 15
+    max_files_per_upload: int = 50
     # Open question 3: invoice against GRN-to-date; no waiting for full receipt.
     match_against: str = "GRN_TO_DATE"
     docile_token: str = ""

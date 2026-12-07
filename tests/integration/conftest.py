@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -27,6 +27,7 @@ class World:
     labels: dict[str, Any]
     inv_dir: Path
     cfg: Settings
+    factory: Callable[[], Session]
 
     def file(self, inv_id: str) -> bytes:
         return (self.inv_dir / self.labels[inv_id]["file"]).read_bytes()
@@ -42,7 +43,8 @@ class World:
 def world(tmp_path: Path) -> Iterator[World]:
     url = f"sqlite:///{tmp_path / 'db.sqlite'}"
     out = build(url, tmp_path / "inv", tmp_path / "labels")
-    session = Session(create_engine(url))
+    engine = create_engine(url, connect_args={"check_same_thread": False})
+    session = Session(engine)
     cfg = Settings(upload_dir=str(tmp_path / "uploads"), llm_max_agent_steps=8)
-    yield World(session, out["labels"], tmp_path / "inv", cfg)
+    yield World(session, out["labels"], tmp_path / "inv", cfg, lambda: Session(engine))
     session.close()
