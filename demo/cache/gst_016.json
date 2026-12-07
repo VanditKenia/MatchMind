@@ -1,0 +1,148 @@
+{
+ "sha256": "e4db92ea154da5de109c36f525a1c414c8e3c9844f1d40bb10f3a4be10a3598b",
+ "samples": [
+  "gst_016.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "BLOCKED",
+ "extraction": {
+  "vendor_name": "Yamuna Print Solutions",
+  "vendor_gstin": "07NJXZU3503B1Z0",
+  "vendor_address": "Plot 52, MIDC, New Delhi, Delhi",
+  "vendor_bank_account_last4": "5168",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "YAM/26-27/4492",
+  "invoice_date": "2026-10-21",
+  "po_number": "PO-1016",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "44",
+    "unit": "SET",
+    "unit_price": "834.48",
+    "amount": "36717.12",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "11",
+    "unit": "PCS",
+    "unit_price": "1796.02",
+    "amount": "19756.22",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "56473.34",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "12",
+    "amount": "6776.8"
+   }
+  ],
+  "total": "63250.14",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "07NJXZU3503B1Z0"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-10-21",
+     "vendor_id": "07NJXZU3503B1Z0",
+     "invoice_number": "YAM/26-27/4492",
+     "total": 63250.14
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1016"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1016"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "f1fb09cac11e4d1c9b563817d8f2ed95"
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "f1fb09cac11e4d1c9b563817d8f2ed95",
+     "po_number": "PO-1016"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice checked against PO-1016 showing unit price discrepancies, and vendor GSTIN failed validation."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Yamuna Print Solutions against PO-1016 and goods receipts, finding no duplicate invoices. The vendor GSTIN 07NJXZU3503B1Z0 failed validation, and unit prices differ slightly from the purchase order.\", \"suggested_po\": \"PO-1016\", \"reviewer_hint\": \"Review unit price discrepancies between the invoice and PO-1016, and check the vendor GSTIN validation warning.\", \"email_needed\": true}"
+}

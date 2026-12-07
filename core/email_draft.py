@@ -79,6 +79,11 @@ def draft_email(
         parts = EmailParts.model_validate(res.data)
     except (LLMError, ValidationError) as exc:
         raise EmailError("The email draft could not be generated right now.", 503) from exc
+    return compose(parts, lines, invoice_number), res
+
+
+def compose(parts: EmailParts, lines: list[str], invoice_number: str) -> dict[str, str]:
+    """Wording from the model (or a template) around the discrepancy list the rules wrote."""
     body = "\n\n".join(
         [
             _clean(parts.intro),
@@ -87,5 +92,21 @@ def draft_email(
         ]
     )
     subject = _clean(parts.subject).splitlines()[0] if parts.subject.strip() else ""
-    draft = {"subject": subject or f"Invoice {invoice_number}: points to resolve", "body": body}
-    return draft, res
+    return {"subject": subject or f"Invoice {invoice_number}: points to resolve", "body": body}
+
+
+def draft_from_template(
+    vendor_name: str, invoice_number: str, po_number: str | None, findings: list[Finding]
+) -> dict[str, str]:
+    """Fixed wording, used in the public demo when the model is unavailable."""
+    lines = discrepancy_lines(findings)
+    if not lines:
+        raise EmailError("There are no supplier-facing discrepancies to write about.", 409)
+    ref = f"invoice {invoice_number}" + (f" (PO {po_number})" if po_number else "")
+    parts = EmailParts(
+        subject=f"Invoice {invoice_number}" + (f" - {po_number}" if po_number else ""),
+        intro=f"Dear {vendor_name}, we have reviewed {ref} and found points to resolve before we can proceed.",
+        closing="Please send a corrected invoice, a credit note, or written confirmation if these "
+        "points are not errors. Thank you. Accounts Payable",
+    )
+    return compose(parts, lines, invoice_number)

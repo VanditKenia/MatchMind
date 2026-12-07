@@ -1,0 +1,149 @@
+{
+ "sha256": "c001a1a9be3f8ab231762236bc2710b0863dd504457221709c6442ae97c92d2b",
+ "samples": [
+  "gst_013.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "BLOCKED",
+ "extraction": {
+  "vendor_name": "Charminar Hardware Pvt Ltd",
+  "vendor_gstin": "36JCGVZ5376X1ZG",
+  "vendor_address": "Plot 19, MIDC, Hyderabad, Telangana",
+  "vendor_bank_account_last4": "7517",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "CHA/26-27/4853",
+  "invoice_date": "2026-10-10",
+  "po_number": "PO-1013",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Copper wire 2.5 sq mm, 90 m coil",
+    "hsn_sac": "8544",
+    "quantity": "59",
+    "unit": "COIL",
+    "unit_price": "3043.56",
+    "amount": "179570.04",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Four-drawer steel cabinet",
+    "hsn_sac": "9403",
+    "quantity": "9",
+    "unit": "PCS",
+    "unit_price": "8759.84",
+    "amount": "78838.56",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "258408.6",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "18",
+    "amount": "46513.55"
+   }
+  ],
+  "total": "304922.15",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Charminar Hardware Pvt Ltd",
+     "gstin": "36JCGVZ5376X1ZG"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "total": 304922.15,
+     "vendor_id": "36JCGVZ5376X1ZG",
+     "invoice_date": "2026-10-10",
+     "invoice_number": "CHA/26-27/4853"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1013"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1013"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "f90c160f1779418b99294bb6cc1014c5"
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1013",
+     "invoice_id": "f90c160f1779418b99294bb6cc1014c5"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Checked vendor, duplicates, PO-1013, GRNs, GST validation, and three-way match."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Charminar Hardware Pvt Ltd against PO-1013, running duplicate checks, goods receipts, and GST validation. No duplicate invoices or GST issues were found, and goods receipts match the quantities ordered. However, three-way matching revealed a vendor mismatch: PO-1013 belongs to vendor V002, while the invoice is from vendor V009.\", \"suggested_po\": \"PO-1013\", \"reviewer_hint\": \"Check why PO-1013 is associated with vendor V002 while this invoice was submitted by vendor V009.\", \"email_needed\": false}"
+}

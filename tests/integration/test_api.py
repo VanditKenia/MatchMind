@@ -449,8 +449,14 @@ def test_public_config_is_a_whitelist_and_follows_settings(make_api: Callable[..
         "max_upload_mb",
         "max_files_per_upload",
         "min_extraction_confidence",
+        "demo_mode",
+        "demo_live_remaining",
+        "demo_ask_remaining",
     }
     assert body["allow_blocked_approval"] is False
+    assert (
+        body["demo_mode"] is False and body["demo_live_remaining"] is None
+    )  # off unless DEMO_MODE
     api.use_cfg(allow_blocked_approval=True)
     assert api.client.get("/config").json()["allow_blocked_approval"] is True
     assert "key" not in api.client.get("/config").text.lower()

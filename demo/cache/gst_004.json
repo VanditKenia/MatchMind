@@ -1,0 +1,167 @@
+{
+ "sha256": "482d807e0e6db1118cd36879c6f2606a5f325ce15c16c531393c4305af53077d",
+ "samples": [
+  "gst_004.pdf",
+  "gst_021.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "AUTO_APPROVED",
+ "extraction": {
+  "vendor_name": "Kaveri Industrial Traders",
+  "vendor_gstin": "29NCUKX9593Z1Z2",
+  "vendor_address": "Plot 6, MIDC, Bengaluru, Karnataka",
+  "vendor_bank_account_last4": "1139",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "KAV/26-27/2133",
+  "invoice_date": "2026-09-14",
+  "po_number": "PO-1004",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Whole wheat flour, 50 kg bag",
+    "hsn_sac": "1101",
+    "quantity": "20",
+    "unit": "BAG",
+    "unit_price": "2475.41",
+    "amount": "49508.2",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Basmati rice, 25 kg bag",
+    "hsn_sac": "1006",
+    "quantity": "41",
+    "unit": "BAG",
+    "unit_price": "1451.61",
+    "amount": "59516.01",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Black tea, 20 kg carton",
+    "hsn_sac": "0902",
+    "quantity": "10",
+    "unit": "CTN",
+    "unit_price": "4459.32",
+    "amount": "44593.2",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "153617.41",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "5",
+    "amount": "7680.87"
+   }
+  ],
+  "total": "161298.28",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "29NCUKX9593Z1Z2"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "vendor_id": "VEND-29NCU",
+     "invoice_number": "KAV/26-27/2133",
+     "invoice_date": "2026-09-14",
+     "total": 161298.28
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1004"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1004"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "d10cd525c00241f3acf141c3d2c072ee"
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "d10cd525c00241f3acf141c3d2c072ee"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice checked against PO-1004; quantity discrepancies found on all line items and tax type mismatch (IGST charged on interstate supply with Karnataka vendor and Maharashtra buyer)."
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1004",
+     "invoice_id": "d10cd525c00241f3acf141c3d2c072ee"
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Kaveri Industrial Traders (V005), duplicate status, GST validation, and three-way match against PO-1004. No duplicate invoices were found, and GST checks passed. However, the three-way match and PO comparison show quantity and pricing discrepancies across all three line items against the 40, 82, and 20 units received in GRN-1004.\", \"suggested_po\": null, \"reviewer_hint\": \"Review quantity differences on all lines against PO-1004 and GRN-1004.\", \"email_needed\": true}"
+}

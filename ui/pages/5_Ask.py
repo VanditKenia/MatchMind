@@ -83,6 +83,12 @@ else:
         shown += " (showing the first rows only; narrow the question to see the rest)"
     st.caption(shown)
 
+if data.get("source") == "recorded":
+    st.caption(
+        "Answered from a recorded model answer (the live model is busy or the demo's hourly limit "
+        "was reached). The query itself ran just now, read-only, on the current data."
+    )
+
 with st.expander("View SQL"):
     st.code(data["sql"], language="sql")
     st.caption("This is the exact read-only query that ran.")

@@ -1,8 +1,10 @@
 """Invoice endpoints (TRD §8). Status changes go through core/workflow.py and are audited."""
 
+import hashlib
 import json
 import logging
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
@@ -14,6 +16,7 @@ from fastapi import (
     Header,
     HTTPException,
     Query,
+    Request,
     UploadFile,
 )
 from fastapi.responses import FileResponse, JSONResponse
@@ -25,14 +28,18 @@ from app.deps import (
     LLMFactory,
     SessionFactory,
     get_cfg,
+    get_demo_state,
     get_llm_factory,
+    get_recordings,
+    get_samples,
     get_session,
     get_session_factory,
 )
 from core.config import Settings
 from core.db import models as m
 from core.db import queries, repo
-from core.email_draft import EmailError, draft_email
+from core.demo import REPLAY_NOTE, DemoState, FallbackLLM, ReplayLLM, SampleSet
+from core.email_draft import EmailError, draft_email, draft_from_template
 from core.ingest import IngestError
 from core.llm import LLMError
 from core.models import ExceptionCode, Finding
@@ -52,8 +59,11 @@ KNOWN_STATUSES = {
     "APPROVED",
     "REJECTED",
 }
-REJECT_HTTP = {"type": 415, "size": 413, "pages": 422, "corrupt": 422}
+REJECT_HTTP = {"type": 415, "size": 413, "pages": 422, "corrupt": 422, "demo": 403}
 MEDIA = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg"}
+
+
+DEMO_ONLY_MESSAGE = "Demo mode: only the bundled sample invoices can be processed here."
 
 
 class ActionRequest(BaseModel):
@@ -91,8 +101,42 @@ def _get(session: Session, invoice_id: str) -> m.Invoice:
     return row
 
 
+@dataclass
+class DemoJob:
+    """Per-invoice decisions made in the request (visitor IP, hourly caps) for the background job."""
+
+    recordings: dict[str, dict[str, Any]]
+    state: DemoState
+    force_replay: bool
+
+
+def client_ip(request: Request) -> str:
+    """The visitor, as far as we can tell. Behind the host's proxy that is X-Forwarded-For, which a
+    caller could spoof: the per-visitor cap is a courtesy, the global cap is what protects the key.
+    """
+    fwd = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    return fwd or (request.client.host if request.client else "unknown")
+
+
+def demo_job(
+    request: Request, cfg: Settings, state: DemoState, recordings: dict[str, dict[str, Any]]
+) -> DemoJob | None:
+    if not cfg.demo_mode:
+        return None
+    force = (
+        cfg.demo_force_cache
+        or not state.live_available()
+        or not state.allow("live", client_ip(request))
+    )
+    return DemoJob(recordings, state, force)
+
+
 def _process(
-    invoice_id: str, factory: SessionFactory, llm_factory: LLMFactory, cfg: Settings
+    invoice_id: str,
+    factory: SessionFactory,
+    llm_factory: LLMFactory,
+    cfg: Settings,
+    demo: DemoJob | None = None,
 ) -> None:
     """Background job: own session, never raises (a crash blocks the invoice, generically)."""
     with factory() as session:
@@ -100,7 +144,23 @@ def _process(
             row = repo.get_invoice(session, invoice_id)
             assert row is not None and row.file_path
             data = Path(row.file_path).read_bytes()
-            run_pipeline(invoice_id, data, session, llm_factory(), cfg)
+            if demo is None:
+                run_pipeline(invoice_id, data, session, llm_factory(), cfg)
+                return
+            # Public demo: live model if allowed and healthy, else the recorded run for this sample.
+            rec = demo.recordings.get(hashlib.sha256(data).hexdigest())
+            live = None
+            if not demo.force_replay:
+                try:
+                    live = llm_factory()
+                except LLMError:
+                    live = None  # e.g. no API key configured on the host
+            llm = FallbackLLM(
+                live, ReplayLLM(rec) if rec else None, demo.force_replay, demo.state.trip
+            )
+            run_pipeline(invoice_id, data, session, llm, cfg)
+            if llm.used_replay:
+                repo.add_note(session, invoice_id, REPLAY_NOTE)
         except Exception as exc:  # noqa: BLE001 - last line of defence for a background job
             log.error("processing %s failed: %s", invoice_id, type(exc).__name__)
             try:
@@ -111,12 +171,16 @@ def _process(
 
 @router.post("/invoices", status_code=202)
 def upload_invoices(
+    request: Request,
     background: BackgroundTasks,
     files: list[UploadFile] = File(...),
     session: Session = Depends(get_session),
     factory: SessionFactory = Depends(get_session_factory),
     llm_factory: LLMFactory = Depends(get_llm_factory),
     cfg: Settings = Depends(get_cfg),
+    state: DemoState = Depends(get_demo_state),
+    samples: SampleSet = Depends(get_samples),
+    recordings: dict[str, dict[str, Any]] = Depends(get_recordings),
 ) -> Any:
     if len(files) > cfg.max_files_per_upload:
         raise HTTPException(422, f"At most {cfg.max_files_per_upload} files per upload.")
@@ -129,13 +193,25 @@ def upload_invoices(
         try:
             if data is None:
                 raise IngestError("size", f"File exceeds {cfg.max_upload_mb} MB.")
+            if cfg.demo_mode and hashlib.sha256(data).hexdigest() not in samples.shas:
+                # a public demo takes the bundled synthetic samples only
+                rejected.append({"filename": name, "reason": "demo", "message": DEMO_ONLY_MESSAGE})
+                first_status = first_status or REJECT_HTTP["demo"]
+                continue
             invoice_id = create_received(data, session, cfg)  # type/size/page checks live here
         except IngestError as exc:
             rejected.append({"filename": name, "reason": exc.reason, "message": str(exc)})
             first_status = first_status or REJECT_HTTP[exc.reason]
             continue
         accepted.append({"id": invoice_id, "filename": name, "status": "RECEIVED"})
-        background.add_task(_process, invoice_id, factory, llm_factory, cfg)
+        background.add_task(
+            _process,
+            invoice_id,
+            factory,
+            llm_factory,
+            cfg,
+            demo_job(request, cfg, state, recordings),
+        )
     if not accepted:
         raise HTTPException(
             first_status, {"message": "No file was accepted.", "rejected": rejected}
@@ -206,12 +282,15 @@ def invoice_action(
 @router.post("/invoices/{invoice_id}/reprocess", status_code=202)
 def reprocess(
     invoice_id: str,
+    request: Request,
     background: BackgroundTasks,
     actor: str = Depends(reviewer),
     session: Session = Depends(get_session),
     factory: SessionFactory = Depends(get_session_factory),
     llm_factory: LLMFactory = Depends(get_llm_factory),
     cfg: Settings = Depends(get_cfg),
+    state: DemoState = Depends(get_demo_state),
+    recordings: dict[str, dict[str, Any]] = Depends(get_recordings),
 ) -> Any:
     row = _get(session, invoice_id)
     try:
@@ -223,16 +302,21 @@ def reprocess(
     if not repo.transition(session, invoice_id, row.status, "RECEIVED", actor, "reprocess", None):
         raise HTTPException(409, "The invoice changed while you were acting. Reload and retry.")
     repo.clear_results(session, invoice_id)
-    background.add_task(_process, invoice_id, factory, llm_factory, cfg)
+    background.add_task(
+        _process, invoice_id, factory, llm_factory, cfg, demo_job(request, cfg, state, recordings)
+    )
     return {"id": invoice_id, "status": "RECEIVED"}
 
 
 @router.post("/invoices/{invoice_id}/email-draft")
 def email_draft(
     invoice_id: str,
+    request: Request,
     actor: str = Depends(reviewer),
     session: Session = Depends(get_session),
     llm_factory: LLMFactory = Depends(get_llm_factory),
+    cfg: Settings = Depends(get_cfg),
+    state: DemoState = Depends(get_demo_state),
 ) -> Any:
     """Draft only: stored and returned, never sent."""
     row = _get(session, invoice_id)
@@ -251,29 +335,45 @@ def email_draft(
     ]
     vendor = session.get(m.Vendor, row.vendor_id) if row.vendor_id else None
     extracted = json.loads(row.extracted_json)
-    try:
-        draft, llm_result = draft_email(
-            llm_factory(),
-            vendor.name if vendor else extracted["vendor_name"],
-            row.invoice_number or extracted["invoice_number"],
-            row.po_number,
-            findings,
-        )
-    except EmailError as exc:
-        raise HTTPException(exc.http_status, str(exc)) from exc
-    except LLMError as exc:  # e.g. no API key configured
-        raise HTTPException(503, "The email draft could not be generated right now.") from exc
-    row.email_draft = json.dumps(draft)
-    session.add(  # counted in /metrics like every other model call
-        m.AgentStep(
-            invoice_id=invoice_id,
-            step=0,
-            tool_name="llm:email_draft",
-            latency_ms=llm_result.latency_ms,
-            input_tokens=llm_result.input_tokens,
-            output_tokens=llm_result.output_tokens,
-        )
+    name = vendor.name if vendor else extracted["vendor_name"]
+    number = row.invoice_number or extracted["invoice_number"]
+    source, llm_result = "model", None
+    use_live = not cfg.demo_mode or (
+        not cfg.demo_force_cache
+        and state.live_available()
+        and state.allow("live", client_ip(request))
     )
+    try:
+        if not use_live:
+            raise LLMError("demo: live model not used")
+        draft, llm_result = draft_email(llm_factory(), name, number, row.po_number, findings)
+    except (LLMError, EmailError) as exc:
+        if cfg.demo_mode and (isinstance(exc, LLMError) or exc.http_status == 503):
+            if use_live:
+                state.trip()
+            try:  # fixed wording around the same rule-written discrepancy list
+                draft, source = (
+                    draft_from_template(name, number, row.po_number, findings),
+                    "template",
+                )
+            except EmailError as inner:
+                raise HTTPException(inner.http_status, str(inner)) from inner
+        elif isinstance(exc, EmailError):
+            raise HTTPException(exc.http_status, str(exc)) from exc
+        else:  # e.g. no API key configured
+            raise HTTPException(503, "The email draft could not be generated right now.") from exc
+    row.email_draft = json.dumps(draft)
+    if llm_result is not None:
+        session.add(  # counted in /metrics like every other model call
+            m.AgentStep(
+                invoice_id=invoice_id,
+                step=0,
+                tool_name="llm:email_draft",
+                latency_ms=llm_result.latency_ms,
+                input_tokens=llm_result.input_tokens,
+                output_tokens=llm_result.output_tokens,
+            )
+        )
     session.commit()
     repo.log_event(session, invoice_id, actor, "email_draft", row.status)
-    return {**draft, "to": vendor.email if vendor else None, "sent": False}
+    return {**draft, "to": vendor.email if vendor else None, "sent": False, "source": source}

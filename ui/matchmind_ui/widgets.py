@@ -12,6 +12,11 @@ POLL_SECONDS = 2.0  # how often Upload and Invoice poll while a document is proc
 AUTO_REFRESH = True  # tests switch this off so a "processing" page can be inspected
 # Streamlit's tinted badges have light-coloured text (amber measures 3.2:1). Dark text on the same
 # tint gives well over 4.5:1 (UI_UX §7); the icon and the word still carry the meaning.
+DEMO_NOTICE = (
+    "Public demo: synthetic sample invoices only, shared sandbox. If the live model is busy or the "
+    "hourly limit is reached, recorded model output is replayed; the rules, status and audit trail "
+    "are always computed live."
+)
 BADGE_CSS = "<style>.stMarkdownBadge { color: #1a1a1a !important; font-weight: 600; }</style>"
 
 
@@ -37,6 +42,11 @@ def setup(title: str) -> str:
             help="Recorded in the audit log next to every action you take.",
         )
         st.caption(f"API: {client.API_URL}")
+        try:  # a short notice on every page of a public demo
+            if client.config().get("demo_mode"):
+                st.info(DEMO_NOTICE)
+        except client.ApiError:
+            pass  # each page reports an unreachable API itself
     return str(st.session_state["reviewer_name"]).strip() or "reviewer"
 
 

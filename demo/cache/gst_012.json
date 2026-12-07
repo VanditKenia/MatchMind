@@ -1,0 +1,183 @@
+{
+ "sha256": "31e30a44baf4db7b11641927e2e28aa382b432fbd56734f1f6a32978814b0554",
+ "samples": [
+  "gst_012.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Mulund Office Supplies",
+  "vendor_gstin": "27DCNDM5940R1ZA",
+  "vendor_address": "Plot 16, MIDC, Pune, Maharashtra",
+  "vendor_bank_account_last4": "8785",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "MUL/26-27/8811",
+  "invoice_date": "2026-10-09",
+  "po_number": "PO-1012",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Four-drawer steel cabinet",
+    "hsn_sac": "9403",
+    "quantity": "23",
+    "unit": "PCS",
+    "unit_price": "7770.68",
+    "amount": "178725.64",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Industrial bearing",
+    "hsn_sac": "8482",
+    "quantity": "8",
+    "unit": "PCS",
+    "unit_price": "775.33",
+    "amount": "6202.64",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Copper wire 2.5 sq mm, 90 m coil",
+    "hsn_sac": "8544",
+    "quantity": "8",
+    "unit": "COIL",
+    "unit_price": "3211.04",
+    "amount": "25688.32",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 4,
+    "description": "Ergonomic office chair",
+    "hsn_sac": "9401",
+    "quantity": "8",
+    "unit": "PCS",
+    "unit_price": "4631.44",
+    "amount": "37051.52",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "247668.12",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "9",
+    "amount": "22290.13"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "9",
+    "amount": "22290.13"
+   }
+  ],
+  "total": "292248.38",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "27DCNDM5940R1ZA",
+     "name": "Mulund Office Supplies"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-10-09",
+     "invoice_number": "MUL/26-27/8811",
+     "total": 292248.38,
+     "vendor_id": "VEND-UNKNOWN"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1012"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1012"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "b1c15fe726fa4f808336fa19ba8092aa",
+     "po_number": "PO-1012"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "b1c15fe726fa4f808336fa19ba8092aa"
+    }
+   }
+  ],
+  [
+   {
+    "name": "search_purchase_orders",
+    "args": {
+     "total_max": 306860.8,
+     "vendor_gstin": "27DCNDM5940R1ZA",
+     "vendor_name": "Mulund Office Supplies",
+     "total_min": 277635.96
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Checked vendor V004, duplicate status (none found), GST validation (clean), and PO-1012 (not found)."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor V004 (Mulund Office Supplies) and confirmed no duplicates. GST validation passed with no findings. Purchase order PO-1012 cited on the invoice was not found on file, though PO-31012 was found as a high-scoring candidate.\", \"suggested_po\": \"PO-31012\", \"reviewer_hint\": \"Verify the purchase order number on the invoice against PO-31012.\", \"email_needed\": false}"
+}

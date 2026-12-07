@@ -127,6 +127,11 @@ def hold_dialog() -> None:
         st.caption(
             f"To: {draft.get('to') or '(no email on file)'} · Draft only: MatchMind never sends email."
         )
+        if draft.get("source") == "template":
+            st.caption(
+                "Standard wording: the live model is unavailable or the demo's hourly limit was "
+                "reached. The list of points is still the rules' own."
+            )
         subject = st.text_input("Subject", value=draft["subject"], key="hold-subject")
         body = st.text_area("Body", value=draft["body"], height=280, key="hold-body")
         st.caption("Copy-ready text (use the copy icon):")
@@ -182,6 +187,12 @@ def render_actions() -> None:
 
 
 # ---------- banners ------------------------------------------------------------------------
+if "recorded run" in (d.get("notes") or ""):
+    st.info(
+        "Processed from a recorded model run (the live model was busy or the demo's hourly limit "
+        "was reached). The extracted fields and the explanation are the model's recorded output; "
+        "the checks, the status and the audit trail were computed just now."
+    )
 if "EXTRACTION_FAILED" in codes:
     st.error("Couldn't read this invoice. Retry it, or review it manually.")
     if st.button("Retry", key="retry-extraction"):

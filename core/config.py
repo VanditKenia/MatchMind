@@ -14,6 +14,17 @@ class Settings(BaseSettings):
     max_pdf_pages: int = 20
     upload_dir: str = "data/uploads"
     eval_call_delay_s: float = 7.0
+    # Public demo mode (off by default): only bundled synthetic invoices, hourly caps on live LLM
+    # use, and recorded model outputs replayed when the model is unavailable or a cap is hit.
+    demo_mode: bool = False
+    demo_force_cache: bool = False  # always replay recorded outputs (no live LLM calls at all)
+    demo_max_live_per_hour: int = 12  # invoices (and email drafts) processed live, all visitors
+    demo_max_ask_per_hour: int = 20  # live /ask questions, all visitors
+    demo_max_per_ip_per_hour: int = 6  # per visitor, for each of the two kinds above
+    demo_cache_dir: str = "demo/cache"
+    demo_sample_dir: str = "data/processed/invoices"
+    demo_labels_dir: str = "eval/labels"
+    demo_snapshot: str = "data/demo_snapshot.sqlite"  # the seeded DB that /demo/reset restores
     # Optional: set paid-tier prices (INR per million tokens) so `make eval` can estimate cost.
     llm_price_in_inr_per_mtok: float = 0.0
     llm_price_out_inr_per_mtok: float = 0.0

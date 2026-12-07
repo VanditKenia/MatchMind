@@ -1,0 +1,174 @@
+{
+ "sha256": "e8a351d8e211f59781602bf35cd37b855c8b4365b213a39342a1cd1d8a04821e",
+ "samples": [
+  "gst_005.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "AUTO_APPROVED",
+ "extraction": {
+  "vendor_name": "Konkan Electricals LLP",
+  "vendor_gstin": "27BACGH8908G1Z7",
+  "vendor_address": "Plot 54, MIDC, Pune, Maharashtra",
+  "vendor_bank_account_last4": "8928",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "KON/26-27/4295",
+  "invoice_date": "2026-09-18",
+  "po_number": "PO-1005",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Black tea, 20 kg carton",
+    "hsn_sac": "0902",
+    "quantity": "38.0",
+    "unit": "CTN",
+    "unit_price": "4643.51",
+    "amount": "176453.38",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Whole wheat flour, 50 kg bag",
+    "hsn_sac": "1101",
+    "quantity": "43.0",
+    "unit": "BAG",
+    "unit_price": "2177.3",
+    "amount": "93623.9",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Basmati rice, 25 kg bag",
+    "hsn_sac": "1006",
+    "quantity": "18.0",
+    "unit": "BAG",
+    "unit_price": "1753.43",
+    "amount": "31561.74",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 4,
+    "description": "Refined sunflower oil, 15 L tin",
+    "hsn_sac": "1512",
+    "quantity": "53.0",
+    "unit": "TIN",
+    "unit_price": "2278.36",
+    "amount": "120753.08",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "422392.1",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "2.5",
+    "amount": "10559.8"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "2.5",
+    "amount": "10559.8"
+   }
+  ],
+  "total": "443511.7",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "27BACGH8908G1Z7",
+     "name": "Konkan Electricals LLP"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1005"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1005"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "1f733ace79424e1ab4f4fe3a162368d2"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_number": "KON/26-27/4295",
+     "total": 443511.7,
+     "invoice_date": "2026-09-18",
+     "vendor_id": "V002"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "1f733ace79424e1ab4f4fe3a162368d2",
+     "po_number": "PO-1005"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Checked vendor Konkan Electricals LLP, performed 3-way match against PO-1005 and GRN-1005, validated GST, and checked for duplicates."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Konkan Electricals LLP (V002), verified GST compliance with no findings, checked for duplicate invoices, and performed a three-way match against PO-1005 and GRN-1005 with no discrepancies.\", \"suggested_po\": null, \"reviewer_hint\": null, \"email_needed\": false}"
+}

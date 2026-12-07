@@ -163,9 +163,17 @@ def _retry_delay(exc: Exception, attempt: int) -> float:
     return min(float(m.group(1)) + 1, 60.0) if m else float(2 ** (attempt + 1))
 
 
+def _daily_quota_exhausted(exc: Exception) -> bool:
+    """A 429 for the per-day free-tier limit resets in hours; retrying it only wastes minutes."""
+    text = str(exc).lower()
+    return "per day" in text or "perday" in text
+
+
 def _retryable(exc: Exception) -> bool:
     code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
     if isinstance(code, int):
+        if code == 429 and _daily_quota_exhausted(exc):
+            return False
         return code == 429 or code >= 500
     return isinstance(exc, (TimeoutError, ConnectionError))
 

@@ -1,0 +1,6 @@
+{
+ "Vendors with most price variances": "SELECT vendor_name, COUNT(*) AS variance_count FROM v_findings WHERE code = 'PRICE_VARIANCE' GROUP BY vendor_name ORDER BY variance_count DESC LIMIT 200",
+ "Total value on hold": "SELECT SUM(total) AS total_value_on_hold FROM v_invoices WHERE status = 'ON_HOLD' AND currency = 'INR' LIMIT 200",
+ "Invoices blocked this week": "SELECT id, invoice_number, vendor_name, total, currency, created_at FROM v_invoices WHERE status = 'BLOCKED' AND created_at >= DATE('now', '-7 days') ORDER BY created_at DESC LIMIT 200",
+ "How many invoices are there in each status?": "SELECT status, COUNT(*) AS invoice_count FROM v_invoices GROUP BY status ORDER BY invoice_count DESC LIMIT 200"
+}

@@ -1,0 +1,169 @@
+{
+ "sha256": "54ac20e3fc148072fd944d6a7bfb65aa8796c847a5a4cf86038e1d4cd62d55a6",
+ "samples": [
+  "gst_018.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Kaveri Industrial Traders",
+  "vendor_gstin": "29NCUKX9593Z1Z2",
+  "vendor_address": "Plot 6, MIDC, Bengaluru, Karnataka",
+  "vendor_bank_account_last4": "1139",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "KAV/26-27/6617",
+  "invoice_date": "2026-10-27",
+  "po_number": "PO-1018",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Ergonomic office chair",
+    "hsn_sac": "9401",
+    "quantity": "12",
+    "unit": "PCS",
+    "unit_price": "4780.58",
+    "amount": "57366.96",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Copper wire 2.5 sq mm, 90 m coil",
+    "hsn_sac": "8544",
+    "quantity": "52",
+    "unit": "COIL",
+    "unit_price": "3525.12",
+    "amount": "183306.24",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Industrial bearing 6205",
+    "hsn_sac": "8482",
+    "quantity": "14",
+    "unit": "PCS",
+    "unit_price": "598.48",
+    "amount": "8378.72",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 4,
+    "description": "Laser printer toner cartridge",
+    "hsn_sac": "8443",
+    "quantity": "23",
+    "unit": "PCS",
+    "unit_price": "3752.15",
+    "amount": "86299.45",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "335351.37",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "18",
+    "amount": "60363.25"
+   }
+  ],
+  "total": "395964.62",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Kaveri Industrial Traders",
+     "gstin": "29NCUKX9593Z1Z2"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1018"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1018"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "d54e00a5824f4566804ccaed3d7bfa6c",
+     "po_number": "PO-1018"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "d54e00a5824f4566804ccaed3d7bfa6c"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-10-27",
+     "total": 395964.62,
+     "invoice_number": "KAV/26-27/6617",
+     "vendor_id": "VEND-IN-039"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Three-way match found currency mismatch between INR invoice and USD PO along with a subtotal/total discrepancy."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Kaveri Industrial Traders, duplicate invoices, goods receipt quantities, and GST validation, all of which passed without issues. Ran a three-way match against PO-1018 which revealed a currency mismatch (invoice in INR vs PO in USD) and a total discrepancy where lines plus tax equal 395,714.62 but the invoice total states 395,964.62.\", \"suggested_po\": null, \"reviewer_hint\": \"Review the currency discrepancy (INR vs USD) and the total amount mismatch on PO-1018.\", \"email_needed\": true}"
+}

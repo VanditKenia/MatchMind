@@ -89,3 +89,13 @@ flowchart LR
 - [x] API bound to localhost by default (`make api` uses `--host 127.0.0.1`)
 - [ ] Deployed demo uses synthetic data only (when a demo is deployed: enable demo mode, see README)
 - [x] Injection test passes (`tests/security/test_injection_and_duplicates.py`)
+
+## 9. Public demo mode
+| Threat | Mitigation |
+|---|---|
+| Visitor spends the free LLM quota or sends real documents | Only files whose SHA-256 matches a bundled synthetic sample are accepted (403); hourly global and per-IP caps on processing and Ask |
+| Quota exhausted or provider down | Recorded model output is replayed through the real pipeline; status is still derived only by `core/decide.py` |
+| Recorded Ask SQL used to bypass the guard | Recorded SQL goes through the same sqlglot guard and read-only connection |
+| API key exposure | Space secret `GEMINI_API_KEY` only; not in the image, repo or logs (checked in the container) |
+| Spoofed `X-Forwarded-For` | Per-IP cap can be evaded; the global cap still bounds spend |
+| Backend exposed | API binds 127.0.0.1 inside the container; only Streamlit's port is published |

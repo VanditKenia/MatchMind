@@ -132,3 +132,15 @@ def ask(question: str) -> dict[str, Any]:
     """Natural-language question -> {sql, columns, rows, row_count, truncated, chart_hint}.
     A refused or unanswerable question raises ApiError(422) with a sentence safe to show."""
     return _json("POST", "/ask", json={"question": question})  # type: ignore[no-any-return]
+
+
+def demo_samples() -> list[dict[str, Any]]:
+    return _json("GET", "/demo/samples")  # type: ignore[no-any-return]
+
+
+def demo_process(names: list[str]) -> dict[str, Any]:
+    return _json("POST", "/demo/process", json={"names": names})  # type: ignore[no-any-return]
+
+
+def demo_reset() -> dict[str, Any]:
+    return _json("POST", "/demo/reset")  # type: ignore[no-any-return]

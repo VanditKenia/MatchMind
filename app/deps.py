@@ -2,6 +2,9 @@
 
 import sqlite3
 from collections.abc import Callable, Iterator
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
 
 from fastapi import Depends
 from sqlalchemy import create_engine, inspect
@@ -10,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from core.ask import make_ro_connect
 from core.config import Settings, settings
 from core.db.session import ensure_views, init_db
+from core.demo import DemoState, SampleSet, load_ask_cache, load_recordings
 from core.llm import LLMClient, get_client
 
 SessionFactory = Callable[[], Session]
@@ -50,3 +54,49 @@ def get_ro_connect() -> ROConnect:
 
 def get_cfg() -> Settings:
     return settings
+
+
+# ---- public demo (DEMO_MODE) -------------------------------------------------------------
+
+_demo_state: DemoState | None = None
+
+
+def get_demo_state(cfg: Settings = Depends(get_cfg)) -> DemoState:
+    """One set of hourly counters for the whole process."""
+    global _demo_state
+    if _demo_state is None:
+        _demo_state = DemoState(
+            cfg.demo_max_live_per_hour, cfg.demo_max_ask_per_hour, cfg.demo_max_per_ip_per_hour
+        )
+    return _demo_state
+
+
+@lru_cache(maxsize=8)
+def _samples(sample_dir: str, labels_dir: str) -> SampleSet:
+    return SampleSet(Path(sample_dir), Path(labels_dir))
+
+
+@lru_cache(maxsize=8)
+def _recordings(cache_dir: str) -> dict[str, dict[str, Any]]:
+    return load_recordings(Path(cache_dir))
+
+
+@lru_cache(maxsize=8)
+def _ask_recordings(cache_dir: str) -> dict[str, str]:
+    return load_ask_cache(Path(cache_dir))
+
+
+def get_samples(cfg: Settings = Depends(get_cfg)) -> SampleSet:
+    return (
+        _samples(cfg.demo_sample_dir, cfg.demo_labels_dir)
+        if cfg.demo_mode
+        else SampleSet(None, Path())
+    )
+
+
+def get_recordings(cfg: Settings = Depends(get_cfg)) -> dict[str, dict[str, Any]]:
+    return _recordings(cfg.demo_cache_dir) if cfg.demo_mode else {}
+
+
+def get_ask_recordings(cfg: Settings = Depends(get_cfg)) -> dict[str, str]:
+    return _ask_recordings(cfg.demo_cache_dir) if cfg.demo_mode else {}

@@ -1,0 +1,156 @@
+{
+ "sha256": "dc21ca12248517fb5058732cdce4750a6f818d96c48c58ca2cbfc9dd81797293",
+ "samples": [
+  "gst_015.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Marina Home Products Pvt Ltd",
+  "vendor_gstin": "33MMGYJ1928H1ZF",
+  "vendor_address": "Plot 60, MIDC, Chennai, Tamil Nadu",
+  "vendor_bank_account_last4": "2677",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "MAR/26-27/5915",
+  "invoice_date": "2026-10-18",
+  "po_number": "PO-1015",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Plastic storage drum 200 L",
+    "hsn_sac": "392",
+    "quantity": "21",
+    "unit": "PCS",
+    "unit_price": "1359.38",
+    "amount": "28546.98",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "13",
+    "unit": "SET",
+    "unit_price": "870.09",
+    "amount": "11311.17",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "39858.15",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "6",
+    "amount": "2391.49"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "6",
+    "amount": "2391.49"
+   }
+  ],
+  "total": "44641.13",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Marina Home Products Pvt Ltd",
+     "gstin": "33MMGYJ1928H1ZF"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1015"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1015"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "da51d6661ff64286bc9911b290d0ddd8"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_number": "MAR/26-27/5915",
+     "invoice_date": "2026-10-18",
+     "vendor_id": "V007",
+     "total": 44641.13
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1015",
+     "invoice_id": "da51d6661ff64286bc9911b290d0ddd8"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice checked against PO-1015 and GRN-1015 with matching quantities, plus GST verification identifying inter-state tax type mismatch."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"We verified vendor Marina Home Products Pvt Ltd (V007) and performed a three-way match against PO-1015 and GRN-1015, which showed quantities matched fully (21 units of line 1 and 13 units of line 2). No duplicate invoice was found. GST validation flagged a tax type mismatch for inter-state supply (33 to 27) expecting IGST instead of CGST/SGST, and an HSN length warning on line 1.\", \"suggested_po\": \"PO-1015\", \"reviewer_hint\": \"Check the inter-state tax type (CGST/SGST vs IGST) and unit price differences against PO-1015.\", \"email_needed\": true}"
+}

@@ -53,6 +53,6 @@ Work top to bottom. Each phase ends with its **Done when** check passing. Commit
 - [x] `eval/run_eval.py` → `reports/eval.md`
 - [x] Fill README results table, add screenshot/GIF, architecture image
 - [x] Security tests (SECURITY.md §7)
-- [ ] Deploy UI (Streamlit Community Cloud) on synthetic GST data only
+- [x] Deploy: Hugging Face Space (Docker, demo mode, synthetic data only). Packaged and tested locally; the live link needs the owner's push (docs/DEPLOY.md)
 - [x] evaluate extraction on 10 real public scans (e.g. SROIE or DocILE), because the generated PDFs are too easy (100% on clean machine-made text). Report accuracy separately from the generated set. Keep the free-tier rule in mind: public, licence-permitting documents only.
 **Done when:** README shows real numbers and a live demo link.

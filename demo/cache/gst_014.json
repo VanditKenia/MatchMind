@@ -1,0 +1,154 @@
+{
+ "sha256": "b6cf6b39cbb087d3b2147b9c1d62709e22820fe4d348332196993556233d7f4a",
+ "samples": [
+  "gst_014.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "BLOCKED",
+ "extraction": {
+  "vendor_name": "Bhima Fasteners Pvt Ltd",
+  "vendor_gstin": "27ETSCB1226W1ZL",
+  "vendor_address": "Plot 50, MIDC, Pune, Maharashtra",
+  "vendor_bank_account_last4": "1040",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "BHI/26-27/9565",
+  "invoice_date": "2026-10-14",
+  "po_number": "PO-1014",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "43",
+    "unit": "PCS",
+    "unit_price": "1752.09",
+    "amount": "75339.87",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Plastic storage drum 200 L",
+    "hsn_sac": "3923",
+    "quantity": "44",
+    "unit": "PCS",
+    "unit_price": "1153.72",
+    "amount": "50763.68",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "126103.55",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "6",
+    "amount": "7566.21"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "6",
+    "amount": "7566.21"
+   }
+  ],
+  "total": "141235.97",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Bhima Fasteners Pvt Ltd",
+     "gstin": "27ETSCB1226W1ZL"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1014"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1014"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "5169c56d4d8e405fb98d6e338180b3fa"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-10-14",
+     "total": 141235.97,
+     "vendor_id": "V011",
+     "invoice_number": "BHI/26-27/9565"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "5169c56d4d8e405fb98d6e338180b3fa",
+     "po_number": "PO-1014"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Vendor master bank account last 4 digits (2151) differ from invoice bank account last 4 digits (1040)."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Bhima Fasteners Pvt Ltd (V011) against PO-1014 and validated GST without errors. The three-way match flagged that PO-1014 is closed. Invoice bank account last 4 digits (1040) differ from master record (2151).\", \"suggested_po\": \"PO-1014\", \"reviewer_hint\": \"Check the closed PO status and verify the differing bank account last 4 digits against vendor master records.\", \"email_needed\": true}"
+}

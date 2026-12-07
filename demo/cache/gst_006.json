@@ -1,0 +1,161 @@
+{
+ "sha256": "01b672cb041b468da974976c181b704391e94499f392d5df8e8516ddf85a450b",
+ "samples": [
+  "gst_006.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "AUTO_APPROVED",
+ "extraction": {
+  "vendor_name": "Sabarmati Foods Pvt Ltd",
+  "vendor_gstin": "24JEHUU4969N1Z2",
+  "vendor_address": "Plot 29, MIDC, Ahmedabad, Gujarat",
+  "vendor_bank_account_last4": "5930",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "SAB/26-27/4770",
+  "invoice_date": "2026-09-21",
+  "po_number": "PO-1006",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Plastic storage drum 200 L",
+    "hsn_sac": "3923",
+    "quantity": "12.0",
+    "unit": "PCS",
+    "unit_price": "1262.46",
+    "amount": "15149.52",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "19.0",
+    "unit": "PCS",
+    "unit_price": "1783.92",
+    "amount": "33894.48",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "LED street light 60 W",
+    "hsn_sac": "8539",
+    "quantity": "26.0",
+    "unit": "PCS",
+    "unit_price": "2227.57",
+    "amount": "57916.82",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "106960.82",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "12.0",
+    "amount": "12835.3"
+   }
+  ],
+  "total": "119796.12",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Sabarmati Foods Pvt Ltd",
+     "gstin": "24JEHUU4969N1Z2"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1006"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1006"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "c00f1304b3ef41e5a66acf2713cf6bd0"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "vendor_id": "V010",
+     "total": 119796.12,
+     "invoice_date": "2026-09-21",
+     "invoice_number": "SAB/26-27/4770"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1006",
+     "invoice_id": "c00f1304b3ef41e5a66acf2713cf6bd0"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice verified against PO-1006 with matching quantities, zero duplicates found, and GST validation passed successfully."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Vendor Sabarmati Foods Pvt Ltd (V010) was verified, and duplicate checks found no existing invoice with number SAB/26-27/4770. A three-way match against PO-1006 showed full receipt of all quantities (12, 19, and 26 units), though minor unit price variances exist across lines. GST validation passed with no discrepancies found.\", \"suggested_po\": \"PO-1006\", \"reviewer_hint\": \"Check minor unit price variances on all three line items against the purchase order prices.\", \"email_needed\": false}"
+}

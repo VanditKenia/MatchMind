@@ -1,2 +1,8 @@
-# Dev-only: drives a real browser for the demo walkthrough (scripts/browser_demo.py)
+-r requirements.txt
+pytest
+pytest-cov
+ruff
+black
+mypy
+# Drives a real browser for the demo walkthrough (scripts/browser_demo.py)
 playwright

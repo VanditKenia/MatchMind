@@ -1,0 +1,161 @@
+{
+ "sha256": "0adbf19d178ff78a113fd2df30d7b29080bceded7bade8454571218201d408e5",
+ "samples": [
+  "gst_011.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Narmada Packaging Co",
+  "vendor_gstin": "24YHKCH1647X1ZN",
+  "vendor_address": "Plot 21, MIDC, Ahmedabad, Gujarat",
+  "vendor_bank_account_last4": "5977",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "NAR/26-27/5673",
+  "invoice_date": "2026-10-05",
+  "po_number": "PO-1011",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "LED street light 60 W",
+    "hsn_sac": "8539",
+    "quantity": "8",
+    "unit": "PCS",
+    "unit_price": "2415.79",
+    "amount": "19326.32",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "29",
+    "unit": "SET",
+    "unit_price": "650.7",
+    "amount": "18870.3",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "29",
+    "unit": "PCS",
+    "unit_price": "2047.6",
+    "amount": "59380.4",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "97577.02",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "12",
+    "amount": "11709.24"
+   }
+  ],
+  "total": "109286.26",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "name": "Narmada Packaging Co",
+     "gstin": "24YHKCH1647X1ZN"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1011"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1011"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "99a6c3c2c12144918c4d33d65943020a"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-10-05",
+     "total": 109286.26,
+     "invoice_number": "NAR/26-27/5673",
+     "vendor_id": "V006"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "99a6c3c2c12144918c4d33d65943020a",
+     "po_number": "PO-1011"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Verified vendor Narmada Packaging Co, ran 3-way match against PO-1011 (QTY_EXCEEDS_PO on line 1: invoice qty 8 vs PO qty 5), validated GST, and checked duplicates with no duplicate found."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Narmada Packaging Co (V006), ran duplicate checks with no duplicates found, validated GST successfully with no findings, and performed a three-way match against PO-1011 which resulted in a quantity mismatch warning on line 1 (invoiced quantity 8 exceeds PO quantity 5).\", \"suggested_po\": null, \"reviewer_hint\": \"Review line 1 quantity discrepancy where invoice has 8 units but PO-1011 only ordered 5 units.\", \"email_needed\": true}"
+}

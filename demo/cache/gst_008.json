@@ -1,0 +1,170 @@
+{
+ "sha256": "40a0bd6ee72bef653c78d94b867f9d39a99688ad9fdbd6edaa705cbf99992474",
+ "samples": [
+  "gst_008.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "AUTO_APPROVED",
+ "extraction": {
+  "vendor_name": "Narmada Packaging Co",
+  "vendor_gstin": "24YHKCH1647X1ZN",
+  "vendor_address": "Plot 21, MIDC, Ahmedabad, Gujarat",
+  "vendor_bank_account_last4": "5977",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "NAR/26-27/7939",
+  "invoice_date": "2026-09-26",
+  "po_number": "PO-1008",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "LED street light 60 W",
+    "hsn_sac": "8539",
+    "quantity": "20",
+    "unit": "PCS",
+    "unit_price": "2819.93",
+    "amount": "56398.6",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "56",
+    "unit": "SET",
+    "unit_price": "783.38",
+    "amount": "43869.28",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Plastic storage drum 200 L",
+    "hsn_sac": "3923",
+    "quantity": "17",
+    "unit": "PCS",
+    "unit_price": "1161.81",
+    "amount": "19750.77",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 4,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "11",
+    "unit": "PCS",
+    "unit_price": "2264.98",
+    "amount": "24914.78",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "144933.43",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "12",
+    "amount": "17392.01"
+   }
+  ],
+  "total": "162325.44",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "24YHKCH1647X1ZN"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1008"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1008"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "2e60faddde5e41ac9991f9592bb6201c"
+    }
+   }
+  ],
+  [
+   {
+    "name": "check_duplicates",
+    "args": {
+     "vendor_id": "V006",
+     "total": 162325.44,
+     "invoice_number": "NAR/26-27/7939",
+     "invoice_date": "2026-09-26"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1008",
+     "invoice_id": "2e60faddde5e41ac9991f9592bb6201c"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice NAR/26-27/7939 for INR 162,325.44 was checked against PO-1008, finding full quantity receipt and valid GST, though minor unit price mismatches exist."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"We verified vendor Narmada Packaging Co (V006) and found no duplicate invoices. A 3-way match against PO-1008 confirmed all quantities were fully received via GRN-1008, while GST validation returned no errors. However, minor unit price mismatches exist across line items leading to a total difference of INR 348.99.\", \"suggested_po\": \"PO-1008\", \"reviewer_hint\": \"Check line item unit prices against PO-1008 to resolve the minor pricing discrepancy.\", \"email_needed\": true}"
+}

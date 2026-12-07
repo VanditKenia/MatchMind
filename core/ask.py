@@ -140,6 +140,7 @@ class AskResult:
     rows: list[list[Any]]
     truncated: bool
     chart_hint: dict[str, str] | None
+    source: str = "model"  # "recorded" when answered from a recorded model answer (demo)
 
 
 # --------------------------------------------------------------------------------------------
@@ -357,6 +358,17 @@ def ask(
     sql = res.data.get("sql") if isinstance(res.data, dict) else None
     if not isinstance(sql, str) or not sql.strip():
         raise AskRejected("unanswerable", REFUSAL)
+    return ask_from_sql(sql, connect, cfg)
+
+
+def ask_from_sql(
+    sql: str,
+    connect: Callable[[], sqlite3.Connection],
+    cfg: Settings = settings,
+    source: str = "model",
+) -> AskResult:
+    """Guard and run SQL (from the model, or a recorded model answer in the public demo).
+    Recorded SQL gets exactly the same guard and read-only execution as live SQL."""
     try:
         guarded = guard(sql, cfg.ask_row_limit)
     except AskRejected as exc:
@@ -368,4 +380,4 @@ def ask(
     # The cap lives inside the SQL, so the database never returns an extra row to prove there was
     # more. If the guard imposed the cap and the result reached it, say so.
     truncated = over or (guarded.capped and len(rows) >= cfg.ask_row_limit)
-    return AskResult(guarded.sql, columns, rows, truncated, chart_hint(columns, rows))
+    return AskResult(guarded.sql, columns, rows, truncated, chart_hint(columns, rows), source)

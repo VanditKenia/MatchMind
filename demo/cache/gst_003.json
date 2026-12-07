@@ -1,0 +1,169 @@
+{
+ "sha256": "07271d13bae39b41470394e52a18a66bab13d2dade53b6894fae84247cc82177",
+ "samples": [
+  "gst_003.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "AUTO_APPROVED",
+ "extraction": {
+  "vendor_name": "Sahyadri Provisions Pvt Ltd",
+  "vendor_gstin": "27XDAJH3218C1ZX",
+  "vendor_address": "Plot 55, MIDC, Pune, Maharashtra",
+  "vendor_bank_account_last4": "9674",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "SAH/26-27/9005",
+  "invoice_date": "2026-09-11",
+  "po_number": "PO-1003",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Four-drawer steel cabinet",
+    "hsn_sac": "9403",
+    "quantity": "28",
+    "unit": "PCS",
+    "unit_price": "9198.87",
+    "amount": "257568.36",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Laser printer toner cartridge",
+    "hsn_sac": "8443",
+    "quantity": "15",
+    "unit": "PCS",
+    "unit_price": "4590.29",
+    "amount": "68854.35",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "Copper wire 2.5 sq mm, 90 m coil",
+    "hsn_sac": "8544",
+    "quantity": "5",
+    "unit": "COIL",
+    "unit_price": "3585.04",
+    "amount": "17925.2",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "344347.91",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "9",
+    "amount": "30991.31"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "9",
+    "amount": "30991.31"
+   }
+  ],
+  "total": "406330.53",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "27XDAJH3218C1ZX"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_date": "2026-09-11",
+     "invoice_number": "SAH/26-27/9005",
+     "total": 406330.53,
+     "vendor_id": "VEND-1003"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1003"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1003"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "369474d9316a4920996161349f0652e4"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "369474d9316a4920996161349f0652e4"
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "369474d9316a4920996161349f0652e4",
+     "po_number": "PO-1003"
+    }
+   },
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice checked against PO-1003 and validated for GST; discrepancies found in three-way match line quantities and prices."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Sahyadri Provisions Pvt Ltd and found no duplicate invoices. Validated GST successfully with correct tax rates and amounts. Three-way match against PO-1003 revealed quantity and unit price variances across all lines.\", \"suggested_po\": null, \"reviewer_hint\": \"Review quantity and unit price discrepancies against PO-1003 before processing.\", \"email_needed\": true}"
+}

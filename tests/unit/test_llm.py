@@ -160,3 +160,18 @@ def test_generate_step_without_tools_sends_none_and_tool_turn_text_is_kept() -> 
     assert models.config.tools is None
     parts = models.last_contents[2].parts
     assert parts[0].function_response.name == "get_vendor" and parts[1].text == "Answer now."
+
+
+def test_a_daily_quota_429_is_not_retried() -> None:
+    quota = ApiError(
+        429,
+        "You exceeded your current quota ... Generate content requests per day limit exceeded on Free Tier",
+    )
+    c, m, sleeps = client(quota)
+    with pytest.raises(LLMError):
+        c.extract_json("s", "u")
+    assert m.calls == 1 and sleeps == []  # waiting 60 s three times cannot help: it resets in hours
+    c2, m2, _s2 = client(
+        ApiError(429, "rate limit per minute"), ok()
+    )  # a per-minute 429 still retries
+    assert c2.extract_json("s", "u").data == {"a": 1} and m2.calls == 2

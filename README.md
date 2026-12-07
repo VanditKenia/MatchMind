@@ -2,7 +2,7 @@
 
 > An AI agent that reads supplier invoices, runs **3-way matching** (Invoice ↔ Purchase Order ↔ Goods Receipt), checks **Indian GST compliance**, flags fraud signals and drafts the supplier follow-up, so Accounts Payable only touches the invoices that actually need a human. **The LLM reads and explains; deterministic code decides.**
 
-![status](https://img.shields.io/badge/status-prototype-blue) ![python](https://img.shields.io/badge/python-3.11+-blue) ![tests](https://img.shields.io/badge/tests-380%20passing-brightgreen) ![coverage](https://img.shields.io/badge/core%20coverage-97%25-brightgreen) ![license](https://img.shields.io/badge/license-MIT-green)
+![status](https://img.shields.io/badge/status-prototype-blue) ![python](https://img.shields.io/badge/python-3.11+-blue) ![tests](https://img.shields.io/badge/tests-408%20passing-brightgreen) ![coverage](https://img.shields.io/badge/core%20coverage-98%25-brightgreen) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ![Demo: upload, review, hold, blocked invoice, analytics, Ask](docs/assets/demo.gif)
 
@@ -107,7 +107,7 @@ Python 3.11+.
 ```bash
 git clone https://github.com/VanditKenia/MatchMind && cd MatchMind
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env                                   # then put your key in GEMINI_API_KEY
 make seed        # builds the SQLite DB: vendors, POs, GRNs, 23 labelled sample invoices (+ fetches 10 public scans)
 make api         # FastAPI on 127.0.0.1:8000  (interactive docs at /docs)
@@ -128,7 +128,7 @@ No `make` (Windows)? Run the commands in the [`Makefile`](Makefile) directly, e.
 
 ## Tests and security
 
-380 tests, **97% line coverage on `core/`** (target 80%). Beyond unit tests for every rule: the whole seeded set runs through the real pipeline with a scripted model and must reproduce every label; AppTest drives every Streamlit page; and `tests/security/` covers [`SECURITY.md`](docs/SECURITY.md) §7: injection fixtures and an obedient model, upload limits (renamed `.exe`, 11 MB, 100 pages, 51 files), the SQL guard through the API (`DROP`, `UPDATE`, `ATTACH`, multiple statements, forbidden tables), duplicates by hash and by vendor + number, and that the API key appears in no log, error, response or tracked file.
+408 tests, **98% line coverage on `core/`** (target 80%). Beyond unit tests for every rule: the whole seeded set runs through the real pipeline with a scripted model and must reproduce every label; AppTest drives every Streamlit page; and `tests/security/` covers [`SECURITY.md`](docs/SECURITY.md) §7: injection fixtures and an obedient model, upload limits (renamed `.exe`, 11 MB, 100 pages, 51 files), the SQL guard through the API (`DROP`, `UPDATE`, `ATTACH`, multiple statements, forbidden tables), duplicates by hash and by vendor + number, and that the API key appears in no log, error, response or tracked file.
 
 ## Limitations
 
@@ -137,6 +137,8 @@ No `make` (Windows)? Run the commands in the [`Makefile`](Makefile) directly, e.
 - **Rules are simple on purpose:** one tolerance rule (2% or ₹5), no line discounts, multi-rate GST by slab only, HSN checked for format only.
 - **Prompt-injection detection** is an English phrase list over PDF text (not scans); the real defence is structural (the model cannot set status).
 - **Ask** refuses what it cannot prove safe (a function allowlist), so some valid questions get "I can only answer read-only questions…"; numbers are shown raw, not in rupee grouping.
+- **Latency misses its target:** the median is **41.6 s per invoice (p95 93.6 s) against the 20 s target** (see the results table). The cause is that each invoice takes about four sequential model calls (extraction, then the agent's tool turns and final answer), on a rate-limited free-tier model that I paced to stay under its per-minute limit. Batching tool calls and a paid tier would cut it; I have not measured either.
+- **Public demo is capped:** it only processes the bundled synthetic samples, limits live model calls per hour and per visitor, and replays recorded model outputs when the live model is unavailable (rules, status and audit still run live). All visitors share one sandbox that resets on restart or on request.
 - **Free-tier LLM:** rate and daily limits, and provider overloads (503) happen; the pipeline retries, then blocks the invoice with a clear reason instead of guessing.
 
 ## Documentation
@@ -157,7 +159,7 @@ No `make` (Windows)? Run the commands in the [`Makefile`](Makefile) directly, e.
 
 ## Live demo
 
-Not deployed yet. The FastAPI backend cannot run on Streamlit Community Cloud, so a public demo needs a host that runs both processes (see the deployment notes in [`docs/DECISIONS.md`](docs/DECISIONS.md)).
+Runs as a Hugging Face Space (Docker: the API and the Streamlit UI in one container) in **demo mode**: synthetic sample invoices only, processing and Ask rate-capped, and a fallback that replays recorded model output when the daily Gemini quota is used up, so the demo always has something to show. Link: _add after deploying_. Steps: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Credits
 

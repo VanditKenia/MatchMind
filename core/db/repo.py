@@ -285,3 +285,11 @@ def log_event(s: Session, invoice_id: str, actor: str, action: str, status: str)
         )
     )
     s.commit()
+
+
+def add_note(s: Session, invoice_id: str, text: str) -> None:
+    """Append a system note to an invoice (shown on the detail page)."""
+    row = s.get(m.Invoice, invoice_id)
+    assert row is not None
+    row.notes = "\n".join(filter(None, [row.notes, text]))
+    s.commit()

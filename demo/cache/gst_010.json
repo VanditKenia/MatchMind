@@ -1,0 +1,165 @@
+{
+ "sha256": "31425410e68d5319b304ad6be125112fa6b788d42948516ab6ef3572cfd760e9",
+ "samples": [
+  "gst_010.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Konkan Electricals LLP",
+  "vendor_gstin": "27BACGH8908G1Z7",
+  "vendor_address": "Plot 54, MIDC, Pune, Maharashtra",
+  "vendor_bank_account_last4": "8928",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "KON/26-27/4872",
+  "invoice_date": "2026-10-01",
+  "po_number": "PO-1010",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "56",
+    "unit": "PCS",
+    "unit_price": "1828.33",
+    "amount": "102386.48",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "8",
+    "unit": "SET",
+    "unit_price": "863.69",
+    "amount": "6909.52",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "LED street light 60 W",
+    "hsn_sac": "8539",
+    "quantity": "39",
+    "unit": "PCS",
+    "unit_price": "2219.34",
+    "amount": "86554.26",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "195850.26",
+  "taxes": [
+   {
+    "type": "CGST",
+    "rate_pct": "6",
+    "amount": "11751.02"
+   },
+   {
+    "type": "SGST",
+    "rate_pct": "6",
+    "amount": "11751.02"
+   }
+  ],
+  "total": "219352.3",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "27BACGH8908G1Z7"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "invoice_number": "KON/26-27/4872",
+     "vendor_id": "27BACGH8908G1Z7",
+     "total": 219352.3,
+     "invoice_date": "2026-10-01"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1010"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1010"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "b425fc59f9774b9889805531e59276ea"
+    }
+   }
+  ],
+  [
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "po_number": "PO-1010",
+     "invoice_id": "b425fc59f9774b9889805531e59276ea"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice line 1 quantity (56) exceeds goods receipt quantity (33). Unit prices and totals also have minor variances against PO-1010."
+    }
+   }
+  ]
+ ],
+ "final": "Status: 422 Unprocessable Entity\n{\"summary\": \"Vendor Konkan Electricals LLP and purchase order PO-1010 were successfully verified with no duplicate invoices found. A three-way match flagged a quantity mismatch on line 1, where 56 units were invoiced against only 33 units received in GRN-1010. Minor unit price variances were also detected across the line items.\", \"suggested_po\": null, \"reviewer_hint\": \"Check line 1 quantity against Goods Receipt GRN-1010, which only shows 33 units received compared to 56 invoiced.\", \"email_needed\": true}"
+}

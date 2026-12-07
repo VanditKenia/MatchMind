@@ -1,0 +1,168 @@
+{
+ "sha256": "362db23774e09bad90e3646be828499e775bdea747c01b6a890cd556fd1636e8",
+ "samples": [
+  "gst_009.pdf"
+ ],
+ "model": "gemini-3.5-flash-lite",
+ "recorded": "2026-12-07",
+ "recorded_status": "EXCEPTION",
+ "extraction": {
+  "vendor_name": "Yamuna Print Solutions",
+  "vendor_gstin": "07NJXZU3503B1Z6",
+  "vendor_address": "Plot 52, MIDC, New Delhi, Delhi",
+  "vendor_bank_account_last4": "5168",
+  "buyer_gstin": "27AAACZ1234F1ZL",
+  "invoice_number": "YAM/26-27/7912",
+  "invoice_date": "2026-09-28",
+  "po_number": "PO-1009",
+  "currency": "INR",
+  "place_of_supply_state_code": "27",
+  "line_items": [
+   {
+    "line_no": 1,
+    "description": "Cotton bedsheet set",
+    "hsn_sac": "6302",
+    "quantity": "30",
+    "unit": "SET",
+    "unit_price": "888.62",
+    "amount": "26658.6",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 2,
+    "description": "Plastic storage drum 200 L",
+    "hsn_sac": "3923",
+    "quantity": "26",
+    "unit": "PCS",
+    "unit_price": "1171.61",
+    "amount": "30461.86",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 3,
+    "description": "LED street light 60 W",
+    "hsn_sac": "8539",
+    "quantity": "20",
+    "unit": "PCS",
+    "unit_price": "2451.12",
+    "amount": "49022.4",
+    "tax_rate_pct": null
+   },
+   {
+    "line_no": 4,
+    "description": "Stainless steel pressure cooker 5 L",
+    "hsn_sac": "7323",
+    "quantity": "17",
+    "unit": "PCS",
+    "unit_price": "2288.0",
+    "amount": "38896.0",
+    "tax_rate_pct": null
+   }
+  ],
+  "subtotal": "145038.86",
+  "taxes": [
+   {
+    "type": "IGST",
+    "rate_pct": "12",
+    "amount": "17404.66"
+   }
+  ],
+  "total": "162443.52",
+  "jurisdiction": "IN",
+  "confidences": [
+   {
+    "field": "vendor_name",
+    "confidence": 1.0
+   },
+   {
+    "field": "vendor_gstin",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "invoice_date",
+    "confidence": 1.0
+   },
+   {
+    "field": "po_number",
+    "confidence": 1.0
+   },
+   {
+    "field": "currency",
+    "confidence": 1.0
+   },
+   {
+    "field": "subtotal",
+    "confidence": 1.0
+   },
+   {
+    "field": "total",
+    "confidence": 1.0
+   },
+   {
+    "field": "line_items",
+    "confidence": 1.0
+   },
+   {
+    "field": "taxes",
+    "confidence": 1.0
+   }
+  ]
+ },
+ "turns": [
+  [
+   {
+    "name": "get_vendor",
+    "args": {
+     "gstin": "07NJXZU3503B1Z6"
+    }
+   },
+   {
+    "name": "check_duplicates",
+    "args": {
+     "vendor_id": "VEN-9012",
+     "total": 162443.52,
+     "invoice_number": "YAM/26-27/7912",
+     "invoice_date": "2026-09-28"
+    }
+   },
+   {
+    "name": "get_purchase_order",
+    "args": {
+     "po_number": "PO-1009"
+    }
+   },
+   {
+    "name": "get_goods_receipts",
+    "args": {
+     "po_number": "PO-1009"
+    }
+   },
+   {
+    "name": "run_three_way_match",
+    "args": {
+     "invoice_id": "9ed3e0e628af4009ad98b3eedc3f2708",
+     "po_number": "PO-1009"
+    }
+   },
+   {
+    "name": "validate_gst",
+    "args": {
+     "invoice_id": "9ed3e0e628af4009ad98b3eedc3f2708"
+    }
+   }
+  ],
+  [
+   {
+    "name": "record_note",
+    "args": {
+     "text": "Invoice checked against PO-1009 and GRN-1009; line 2 unit price exceeds tolerance with a price variance of 8.70%."
+    }
+   }
+  ]
+ ],
+ "final": "{\"summary\": \"Checked vendor Yamuna Print Solutions, verified no duplicates, and performed a three-way match against PO-1009 and GRN-1009. Quantities match across all 4 lines, but line 2 (Plastic storage drum 200 L) exhibits a unit price variance of 8.70% (1,171.61 vs PO 1,077.88). GST validation passed with no findings.\", \"suggested_po\": null, \"reviewer_hint\": \"Review the unit price discrepancy on line 2 for Plastic storage drum 200 L, which exceeds the tolerance limit.\", \"email_needed\": true}"
+}

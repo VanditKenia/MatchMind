@@ -1,6 +1,6 @@
 .PHONY: install seed api ui test cov lint eval eval-rules eval-extract eval-agent
 install:
-	pip install -r requirements.txt
+	pip install -r requirements-dev.txt
 seed:
 	python -m scripts.build_seed
 	python -m scripts.fetch_sroie
